@@ -168,6 +168,16 @@
       "readme_contact": "Tianrun (Austin) Cai",
       "source_document_date": null,
       "snapshot_date": "2026-11-22"
+    },
+    {
+      "id": "MGB_RAPROD5",
+      "original_filename": "RAPROD5 guide and original README.md",
+      "snapshot": "clinical_readmes/MGB_RAPROD5/README_original.md",
+      "sha256": "1afdfa851edbebed135e5369050ad926ea8c913fb7bd04b3e7e566e282af2f6e",
+      "bytes": 15812,
+      "readme_contact": "Enci Cai (Past Vidul)",
+      "source_document_date": null,
+      "snapshot_date": "2026-11-28"
     }
   ]
 }

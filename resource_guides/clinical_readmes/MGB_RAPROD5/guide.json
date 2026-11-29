@@ -1,0 +1,136 @@
+{
+  "overview": "MGB RAPROD5 contains diagnosis, medication, procedure, laboratory and NLP data for MGB patients with at least one RA diagnosis code. It is stored on O2. The documented data cutoff is August 29, 2023.",
+  "locations": [
+    {
+      "label": "RAPROD5 on O2",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Storage",
+      "views": [
+        "location"
+      ],
+      "match": "\\bo2\\b|storage",
+      "items": [
+        "O2: /n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5"
+      ]
+    },
+    {
+      "title": "Contact",
+      "views": [
+        "access"
+      ],
+      "match": "contact|maintain|responsible|in charge|access",
+      "items": [
+        "Enci Cai (Past Vidul). Previous maintainer: Vidul Panickan."
+      ]
+    },
+    {
+      "title": "Procedures",
+      "views": [
+        "statistics",
+        "files"
+      ],
+      "match": "procedur",
+      "items": [
+        "Raw procedure files cover 73,473 distinct patients. The 16 processed visit batches and PROCEDURE_MONTHLY.csv each cover 73,210. Find the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/PROCEDURE/."
+      ]
+    },
+    {
+      "title": "Measured lab values",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?",
+      "items": [
+        "Raw and processed visit-level LAB files include value and unit. For monthly CRP relative to first RA diagnosis, use PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv (mean, median, min, max, count). For calendar time, use CALENDAR_MONTH/lab_values/monthly-crp.csv under CODIFIED_MONTH_LEVEL (patient_num, month, year, crp, count). The calendar summary method and units need confirmation."
+      ]
+    },
+    {
+      "title": "Relative months",
+      "views": [
+        "start"
+      ],
+      "match": "month from firstra|month 1\\b|month zero|time anchor",
+      "items": [
+        "Month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0."
+      ]
+    },
+    {
+      "title": "Monthly codified files",
+      "views": [
+        "columns",
+        "files"
+      ],
+      "match": "codified|monthly columns",
+      "items": [
+        "The four monthly codified CSVs use patient_num, month_from_firstRA, feature_id, counts. Their union contains 74,277 distinct patient IDs. Folder: PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/."
+      ]
+    },
+    {
+      "title": "Monthly NLP",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "match": "\\bnlp\\b|\\bcui",
+      "items": [
+        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients."
+      ]
+    },
+    {
+      "title": "Monthly count definition",
+      "views": [],
+      "match": "count mean|counts mean|count represent|counts represent|deduplicat|distinct days",
+      "items": [
+        "Counts are reported per patient, feature and relative month. A lab count reaches 619, so it cannot represent distinct days alone. The exact counting and deduplication rules need curator confirmation."
+      ]
+    },
+    {
+      "title": "Cohort and dates",
+      "views": [
+        "statistics"
+      ],
+      "match": "cohort|eligible|cutoff|coverage|date range",
+      "items": [
+        "The README specifies at least one RA diagnosis code and an August 29, 2023 cutoff. The profiled diagnosis visit files contain 74,282 patients. The full eligible roster and earliest usable dates need confirmation."
+      ]
+    },
+    {
+      "title": "BRASS linkage",
+      "views": [
+        "files"
+      ],
+      "match": "brass|crosswalk",
+      "items": [
+        "The original README links BRASS by RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2. Confirm the join tables, column names and patient overlap before linking."
+      ]
+    },
+    {
+      "title": "KOMAP phenotype",
+      "views": [
+        "files"
+      ],
+      "match": "komap|phenotyp",
+      "items": [
+        "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label. The label definition and number of KOMAP-positive patients need confirmation."
+      ]
+    }
+  ],
+  "columns": [
+    "patient_num",
+    "days_from_firstRA",
+    "month_from_firstRA",
+    "feature_id",
+    "rollsup",
+    "concept_cd",
+    "value",
+    "unit",
+    "cuis",
+    "counts"
+  ]
+}

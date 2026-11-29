@@ -393,6 +393,32 @@
         "das agent"
       ],
       "source_group": "clinical_readmes"
+    },
+    {
+      "id": "MGB_RAPROD5",
+      "label": "MGB RA (RAPROD5)",
+      "aliases": [
+        "raprod5",
+        "ra prod5",
+        "mgb ra",
+        "mgb rheumatoid arthritis",
+        "ra at mgb",
+        "rheumatoid arthritis at mgb",
+        "ra on o2"
+      ],
+      "topics": [
+        "raprod5",
+        "ra prod5",
+        "mgb ra",
+        "mgb rheumatoid arthritis",
+        "ra at mgb",
+        "rheumatoid arthritis at mgb",
+        "ra on o2"
+      ],
+      "category": "datasets",
+      "storage": "O2",
+      "resource_type": "Rheumatoid arthritis EHR and NLP data",
+      "source_group": "clinical_readmes"
     }
   ]
 }

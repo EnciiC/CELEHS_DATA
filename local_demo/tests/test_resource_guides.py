@@ -23,7 +23,7 @@ def ask(client, query, previous=None):
 def test_new_member_and_real_data_download_scope(client):
     result=ask(client,'I am new. What can I find here?')
     assert result['intent']=='resource_inventory'
-    assert len(result['inventory']['resources'])==18
+    assert len(result['inventory']['resources'])==19
     assert len(result['inventory']['datasets'])==3
     result=ask(client,'Can I download the real patient notes from here?')
     assert result['intent']=='data_access' and not result['resources'] and not result['datasets']
@@ -38,7 +38,7 @@ def test_hosted_guides_use_same_sources_and_correct_engine(monkeypatch):
     from local_demo.catalog import Catalog
     monkeypatch.setenv('CATALOG_PROVIDER','cloudflare')
     catalog=Catalog()
-    assert len(catalog.library.entries)==18
+    assert len(catalog.library.entries)==19
     agent=Agent(catalog)
     async def select(system,context,schema):
         return {'resource_ids':['ZX_AOU'],'intent':'location'}
@@ -64,8 +64,8 @@ def test_general_overview_does_not_become_access_instructions():
 
 def test_all_readmes_are_registered_unmodified_and_not_payloads(client):
     library=client.app.state.catalog.library
-    assert len(library.entries)==18
-    assert len(library.summaries('datasets'))==7
+    assert len(library.entries)==19
+    assert len(library.summaries('datasets'))==8
     assert len(library.summaries('derived'))==11
     assert library.summaries('models')==[]
     manifest=json.loads((ROOT/'source_manifest.json').read_text(encoding='utf8'))
