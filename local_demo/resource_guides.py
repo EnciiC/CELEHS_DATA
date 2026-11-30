@@ -260,15 +260,30 @@ class ResourceLibrary:
                 'label':entry['original_filename'] + (' — '+section if section else ''),
                 'url':f"/api/resources/{entry['id']}/readme"}
 
+    @staticmethod
+    def file_detail(guide, path):
+        folder, _, name = path.rpartition('/')
+        full_path = guide['locations'][0]['value'].rstrip('/') + '/' + path
+        columns = [guide['field_notes'][key] for key in guide['file_columns'][path]]
+        return dict(name=name, folder=folder, path=full_path, columns=columns)
+
     def view(self, entry, requested, query):
         if 'guide' in entry:
             guide = entry['guide']
             sections = [s for s in guide['sections'] if requested in s['views']]
             if requested == 'topic':
                 sections = [s for s in guide['sections'] if re.search(s['match'],norm(query))]
+                if sections:
+                    priority = max(s.get('priority', 0) for s in sections)
+                    sections = [s for s in sections if s.get('priority', 0) == priority]
             blocks = [{'title':s['title'],'items':s['items'],'text':None,'kind':'bullets'} for s in sections]
             if requested in {'overview','research','compare'}:
                 blocks = [{'title':'What it is','items':[],'text':guide['overview'],'kind':'bullets'}]
+            if guide.get('file_columns') and requested in {'overview', 'files', 'columns'}:
+                files = [self.file_detail(guide, path) for path in guide['file_columns']]
+                if requested != 'overview':
+                    blocks = [dict(title='Files', kind='bullets', items=[], text=guide['overview'])]
+                blocks.append(dict(title='Explore files', kind='files', files=files, items=[], text=None))
             return {**self.summary(entry),'locations':guide['locations'],'blocks':blocks,
                     'source':self.source(entry),'sources':[self.source(entry)],'show_locations':requested=='location'}
         if 'west' in entry:

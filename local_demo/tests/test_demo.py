@@ -208,7 +208,8 @@ def test_greetings_are_friendly_and_do_not_call_the_model(client, monkeypatch, q
     assert result['datasets'] == [] and len(result['actions']) == 3
 
 
-def test_ra_response_offers_next_steps_without_substituting_other_cohorts(client):
+def test_ra_response_offers_next_steps_without_substituting_other_cohorts(client, monkeypatch):
+    monkeypatch.delitem(client.app.state.catalog.library.entries, 'MGB_RAPROD5', raising=False)
     result = ask(client, 'I want to study rheumatoid arthritis using MGB data. What is available?')
     assert result['intent'] == 'unavailable'
     assert result['pending_topic'] == 'RA:MGB'
@@ -221,7 +222,8 @@ def test_ra_response_offers_next_steps_without_substituting_other_cohorts(client
     assert 'O2' not in result['answer'] and '/n/' not in result['answer']
 
 
-def test_missing_topic_followup_does_not_silently_switch_to_available_data(client):
+def test_missing_topic_followup_does_not_silently_switch_to_available_data(client, monkeypatch):
+    monkeypatch.delitem(client.app.state.catalog.library.entries, 'MGB_RAPROD5', raising=False)
     result = client.post('/api/chat', json={'query':'What about monthly counts?', 'pending_topic':'RA:MGB', 'previous_dataset_ids':['MGB_AD'], 'use_llm':False}).json()
     assert result['pending_topic'] == 'RA:MGB' and not result['datasets']
     follow = client.post('/api/chat', json={'query':result['actions'][0]['query'], 'pending_topic':result['pending_topic'], 'use_llm':False}).json()

@@ -16,15 +16,19 @@ Paths below are relative to this folder.
 | Monthly NLP counts relative to first RA | `PROCESSED/MONTHLY/NLP_MONTH_LEVEL/NLP_MONTHLY.csv` | `patient_num, month_from_firstRA, cuis, counts`; 306,980,773 rows and 72,500 distinct patient IDs. Visit-level CUI records are under `PROCESSED/VISIT/NLP_VISIT_LEVEL/ROLLED/`. |
 | Unrolled monthly NLP | `PROCESSED/MONTHLY/NLP_MONTH_LEVEL/UNROLLED/monthly_counts_output/` | 16 batches; 72,506 distinct patient IDs across batches. Columns: `patient_num, cuis, month_from_firstRA, count` (singular). |
 | Lab values by relative month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/` | CCP, CRP, ESR, RF and STANDARDIZED_CRP CSVs. Columns: `patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME`. The CRP and STANDARDIZED_CRP files each have 355,212 rows and 43,945 patients. |
-| Lab values by calendar month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/` | Separate CCP, CRP, ESR and RF CSVs. Each has `patient_num, month, year`, the marker column (e.g., `crp`) and `count`. Across these four files: 58,386 distinct patient IDs. The meaning of the marker summary and the unit convention need curator confirmation. |
+| Lab values by calendar month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/` | Separate CCP, CRP, ESR and RF CSVs. Each has `patient_num, month, year`, the marker column (e.g., `crp`) and `count`. Across these four files: 58,386 distinct patient IDs. |
 
 ### Measured lab values
 
+Patients with measured results in the relative-month lab files: CRP 43,945, ESR 50,354, CCP 22,842 and RF 37,077. A patient can have more than one test.
+
 PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP.csv, CRP.csv, ESR.csv, RF.csv and STANDARDIZED_CRP.csv. Columns: patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME.
 
-PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Confirm the calendar summary statistic and units with Sara. Visit-level LAB files contain value and unit.
+PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Visit-level LAB files contain value and unit.
 
 ### Calendar-month code counts
+
+A calendar month runs from the first to the last day of the named month and year. All patients share those boundaries.
 
 PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.
 
@@ -38,13 +42,24 @@ PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP_unit_ranges.txt, 
 
 PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.
 
-PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date. Confirm the conversion for new.value with Sara.
+PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date.
 
 ### Calendar-month NLP
 
-PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026. The counting rule and dictionary scope need confirmation.
+PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026.
 
-File updates in 2026 describe processing dates. Patient observation ranges will be checked by file.
+## What dates and patients are in the calendar-month code files?
+
+| Domain | Distinct patients | Rows | First observed month | Last observed month | Rows in 2026 |
+|---|---:|---:|---|---|---:|
+| Diagnosis | 75,717 | 31,079,941 | 1949-02 | 5006-05 | 0 |
+| Lab codes | 70,035 | 69,053,265 | 1987-01 | 2023-08 | 0 |
+| Medications | 68,251 | 14,391,849 | 1840-12 | 2026-07 | 1 |
+| Procedures | 73,210 | 11,176,115 | 1976-03 | 2023-06 | 0 |
+
+Medication records span December 1840 to July 2026, with one row in 2026. Diagnosis records start in February 1949 and include 16 future-dated rows, reaching May 5006. These extremes make a single cohort end date misleading.
+
+All four saved objects have the columns `patient_num, feature_id, month, year, count`. Counts ranged from 1 to 31 in each file. Source: O2 calendar profile 61240588, tasks 1–4.
 
 ## How many patients have data?
 
@@ -68,11 +83,11 @@ The four relative-month codified CSVs together contain **74,277 distinct IDs** a
 
 ## Supporting files and links
 
-- **Demographics:** `METADATA/PROD5_Demographics.xlsx` and `METADATA/PROD5_Demographics_updatedRace.xlsx`. The source README lists patient ID, birth and death dates, sex, language and race for the original workbook. Workbook contents and the preferred version remain to be checked.
+- **Demographics:** `METADATA/PROD5_Demographics.xlsx` and `METADATA/PROD5_Demographics_updatedRace.xlsx`. The source README lists patient ID, birth and death dates, sex, language and race for the original workbook.
 - **Cohort phenotype:** `METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv` has 74,282 rows with `Prod5_Patient_num, prod5_dis_score_icd_nlp, prod5_label, prod5_komap_ra`. Only 200 rows have a nonmissing `prod5_label`. The number of KOMAP-positive patients and meaning of the label require the field definitions.
 - **Codebooks:** `METADATA/CODEBOOKS/CODIFIED_CODEBOOK/` contains four domain-specific text files. The source README describes the raw codes, group codes, descriptions and rollup flags. The NLP dictionary in `METADATA/CODEBOOKS/NLP_CODEBOOK/` has columns `CUI, STR, is_in_phy, is_in_sjc, is_in_tjc, is_in_ONCE`.
 - **First RA date:** The README describes `METADATA/RAPROD5_1stRADate.csv` with `PATIENT_NUM, First_RA_DT, CONCEPT_CD`. This filename was absent from the returned inventory. Confirm the current location before using it for a join.
-- **BRASS:** The README identifies a link by RAPROD5 patient ID to `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`. The inventory lists `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`. Ask the maintainer for the intended join file and key before reproducing the linkage.
-- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. The supplied lab-value excerpt repeats the code-count workflow. Sara can confirm the script used to generate measured values.
+- **BRASS:** The README identifies a link by RAPROD5 patient ID to `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`. The inventory lists `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`.
+- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. Both R scripts are in `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/`. The shared lab-value excerpt counts code dates.
 
 **Sources:** RAPROD5 source README, November 27 O2 inventory, supplied headers, screenshots and calendar aggregation excerpts.

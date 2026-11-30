@@ -45,10 +45,13 @@ def clinical_guide_answer(catalog, query, previous, selection):
         return None
     entry = library.entries[ids[0]]
     requested = purpose(query)
-    matched = any(re.search(s['match'],q) for s in entry['guide']['sections'])
-    if requested=='compare' or (not named and not ra_site_selected and not matched and requested=='overview' and 'tell me more' not in q):
+    file_paths = [path for path in entry['guide'].get('file_columns', {})
+                  if re.search(r'(?<![\w.-])' + re.escape(path.rsplit('/', 1)[-1]) + r'(?![\w-])', query, re.I)]
+    matches = [s for s in entry['guide']['sections'] if re.search(s['match'],q)]
+    matched = bool(matches)
+    if requested=='compare' or (not named and not ra_site_selected and not matched and not file_paths and requested=='overview' and 'tell me more' not in q):
         return None
-    if matched and requested not in {'location','access'}:
+    if matched and (requested not in {'location','access'} or any(s.get('priority', 0) for s in matches)):
         requested='topic'
     if requested=='samples':
         intro='The README describes the file structure. This entry has no synthetic sample rows.'
@@ -56,9 +59,28 @@ def clinical_guide_answer(catalog, query, previous, selection):
     else:
         intro=entry['label']
     view = library.view(entry,requested,query)
+    if any(b['title']=='Monthly aggregation scripts' for b in view['blocks']):
+        view['locations'] = [loc for loc in view['locations'] if loc['kind']=='code']
+    if file_paths and (purpose(query) in {'location','columns','files'} or
+                       re.search(r'look like|fields|layout|schema|^\s*\S+\.(csv|rdata|txt)\s*\??$', query, re.I)):
+        guide = entry['guide']
+        view['blocks'] = []
+        view['locations'] = []
+        for path in file_paths:
+            file = library.file_detail(guide, path)
+            view['blocks'].append(dict(title=file['name'], kind='file', files=[file], text=None, items=[]))
+        view['show_locations'] = False
     if not view['blocks'] and not view['show_locations']:
         intro='The README does not document that detail.'
-    lines=[intro,*[b['text'] or '\n'.join(b['items']) for b in view['blocks']]]
+    lines=[intro]
+    for block in view['blocks']:
+        if block['kind'] == 'file':
+            file = block['files'][0]
+            lines.extend([file['path'], *file['columns']])
+        elif block['text'] or block['items']:
+            lines.append(block['text'] or '\n'.join(block['items']))
+    if view['locations'] and all(loc['kind']=='code' for loc in view['locations']):
+        lines.extend(loc['value'] for loc in view['locations'])
     return {'query':query,'engine':'catalog','model':None,'intent':'resource_'+requested,
             'intro':intro,'answer':'\n\n'.join(lines),'datasets':[],'resources':[view],
             'sources':view['sources'],'context_dataset_ids':ids,'selection':{'kind':'resource','id':ids[0]},

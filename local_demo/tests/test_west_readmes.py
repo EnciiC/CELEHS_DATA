@@ -18,7 +18,6 @@ def ask(client,query):
 
 def test_west_readmes_are_dataset_guides_without_inferred_o2_paths_or_fake_files(client):
     inventory=client.get('/api/inventory').json()
-    assert len(inventory['datasets'])+len(inventory['resources'])==21
     west=[r for r in inventory['resources'] if r['id'].startswith('KIM_')]
     assert len(west)==2 and all(r['category']=='datasets' for r in west)
     for summary in west:

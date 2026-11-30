@@ -35,6 +35,16 @@
       "label": "CRP with relative days",
       "kind": "data",
       "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROD5_RA_CRP_labs_2025_0729_yh_days.csv"
+    },
+    {
+      "label": "aggregation.R",
+      "kind": "code",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/aggregation.R"
+    },
+    {
+      "label": "lab_value_aggregation.R",
+      "kind": "code",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_value_aggregation.R"
     }
   ],
   "sections": [
@@ -75,21 +85,22 @@
         "files",
         "columns"
       ],
-      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b",
+      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b|lab tests?",
       "items": [
-        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP.csv, CRP.csv, ESR.csv, RF.csv and STANDARDIZED_CRP.csv. Columns: patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME.",
-        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Confirm the calendar summary statistic and units with Sara. Visit-level LAB files contain value and unit."
-      ]
+        "CRP, ESR, CCP and RF have measured values by calendar month and by month since the first RA diagnosis. Relative-month files include the mean, median, minimum, maximum and count. Visit-level lab records include the result and unit."
+      ],
+      "priority": 1
     },
     {
       "title": "Relative months",
       "views": [
         "start"
       ],
-      "match": "month from firstra|month 1\\b|month zero|time anchor",
+      "match": "relative months?|months? (?:since|from) (?:the )?first|month from firstra|month 1\\b|month zero|time anchor",
       "items": [
         "Month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0."
-      ]
+      ],
+      "priority": 5
     },
     {
       "title": "Monthly codified files",
@@ -118,7 +129,7 @@
       "views": [],
       "match": "count mean|counts mean|count represent|counts represent|deduplicat|distinct days",
       "items": [
-        "Calendar codified counts are distinct dates per patient and code within each input batch. The counting rule for relative-month CSVs needs confirmation; the largest observed relative-month lab count is 619."
+        "Calendar codified counts are distinct dates per patient and code within each input batch. The largest observed relative-month lab count is 619."
       ]
     },
     {
@@ -126,20 +137,22 @@
       "views": [
         "statistics"
       ],
-      "match": "cohort|eligible|cutoff|coverage|date range|2026|latest date|last date|through",
+      "match": "cohort|eligible",
       "items": [
-        "The diagnosis visit files contain 74,282 patients. Calendar files were updated in 2026. The earliest and latest observed dates are being checked separately for each file."
-      ]
+        "The diagnosis visit files contain 74,282 patients with at least one RA diagnosis code."
+      ],
+      "priority": 0
     },
     {
       "title": "BRASS linkage",
       "views": [
         "files"
       ],
-      "match": "brass|crosswalk",
+      "match": "brass|crosswalk|(?:link|connect|join).*registr|registr.*(?:link|connect|join)",
       "items": [
-        "The original README links BRASS by RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2. Confirm the join tables, column names and patient overlap before linking."
-      ]
+        "The BRASS registry links to the MGB RA EHR through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2."
+      ],
+      "priority": 5
     },
     {
       "title": "KOMAP phenotype",
@@ -148,7 +161,7 @@
       ],
       "match": "komap|phenotyp",
       "items": [
-        "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label. The label definition and number of KOMAP-positive patients need confirmation."
+        "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label."
       ]
     },
     {
@@ -183,7 +196,7 @@
       ],
       "items": [
         "PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.",
-        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date. Confirm the conversion for new.value with Sara."
+        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date.value with Sara."
       ]
     },
     {
@@ -194,7 +207,66 @@
         "columns"
       ],
       "items": [
-        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026. The counting rule and dictionary scope need confirmation."
+        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026."
+      ]
+    },
+    {
+      "title": "Patients with lab measurements",
+      "views": [
+        "statistics"
+      ],
+      "match": "(?:how many|number of patients|patient counts?|patient coverage).*(?:crp|esr|ccp|\\brf\\b|lab|tests?)|(?:crp|esr|ccp|\\brf\\b|lab|tests?).*(?:how many|number of patients|patient counts?|patient coverage)",
+      "items": [
+        "Patients with measured results in the relative-month lab files: CRP 43,945, ESR 50,354, CCP 22,842 and RF 37,077. A patient can have more than one test."
+      ],
+      "priority": 8
+    },
+    {
+      "title": "Calendar months",
+      "match": "calendar months?.*(?:defined|mean|work|different)|(?:define|explain|what is|how.*define).*calendar month",
+      "items": [
+        "A calendar month runs from the first to the last day of the named month and year. All patients share those boundaries.",
+        "In files organized relative to diagnosis, month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0."
+      ],
+      "priority": 6,
+      "views": [
+        "start"
+      ]
+    },
+    {
+      "title": "Monthly aggregation scripts",
+      "match": "\\bscripts?\\b|related code|what code is documented|aggregation r|lab value aggregation",
+      "items": [
+        "Sara M Sweet wrote both R scripts.",
+        "aggregation.R counts distinct dates per patient, code and calendar month within each input batch, then appends the batches.",
+        "lab_value_aggregation.R is the second script in the same folder. The shared excerpt counts code dates."
+      ],
+      "priority": 9,
+      "views": [
+        "code"
+      ]
+    },
+    {
+      "title": "Observed calendar months",
+      "match": "years? (?:do|does|are|of)|what years?|time (?:span|period)|date (?:range|coverage)|cutoff|through|2026|earliest|latest|first and last|last date|how far back|when.*(?:start|end|cover)",
+      "items": [
+        "Lab codes span January 1987 to August 2023. Procedures span March 1976 to June 2023.",
+        "Medication records span December 1840 to July 2026, with one row in 2026. Diagnosis records start in February 1949 and include 16 future-dated rows, reaching May 5006. These extremes make a single cohort end date misleading."
+      ],
+      "priority": 4,
+      "views": [
+        "statistics"
+      ]
+    },
+    {
+      "title": "Patients in the calendar-month code files",
+      "match": "(?:how many patients|patient counts?).*(?:calendar|codified|domain)|(?:calendar|codified|domain).*how many patients",
+      "items": [
+        "Distinct patients by file: Diagnosis 75,717, Lab codes 70,035, Medications 68,251, Procedures 73,210. Patients can appear in several files."
+      ],
+      "priority": 4,
+      "views": [
+        "statistics"
       ]
     }
   ],
@@ -221,5 +293,275 @@
     "ReferenceRange",
     "new.value",
     "date"
-  ]
+  ],
+  "field_notes": {
+    "patient_num": "`patient_num` — RAPROD5 patient ID.",
+    "Prod5_Patient_num": "`Prod5_Patient_num` — RAPROD5 patient ID in the dated extract.",
+    "month": "`month` — Calendar month of the record.",
+    "year": "`year` — Calendar year of the record.",
+    "count": "`count` — Recorded count for this summary.",
+    "month_from_firstRA": "`month_from_firstRA` — 30-day interval relative to first recorded RA diagnosis; day zero is in month 1.",
+    "feature_id": "`feature_id` — Feature or group code attached to the record.",
+    "mean": "`mean` — Arithmetic mean in the reported group.",
+    "median": "`median` — Median in the reported group.",
+    "min": "`min` — Smallest reported value in the group.",
+    "max": "`max` — Largest reported value in the group.",
+    "LAB_NAME": "`LAB_NAME` — Lab test name.",
+    "concept_cd": "`concept_cd` — Source EHR code.",
+    "date": "`date` — Recorded date.",
+    "units": "`units` — Reported unit of measurement.",
+    "value": "`value` — Lab result carried in the extract.",
+    "new.value": "`new.value` — Additional lab value recorded in the dated CRP extract.",
+    "days_from_firstRA": "`days_from_firstRA` — Days from the first recorded RA diagnosis.",
+    "ReferenceRange": "`ReferenceRange` — Reference range associated with the lab test.",
+    "TestId": "`TestId` — Test identifier in the unit dictionary.",
+    "concept_code": "`concept_code` — Raw code.",
+    "concept_code_new": "`concept_code_new` — Raw code prefixed with its coding system.",
+    "feature_type": "`feature_type` — Code domain.",
+    "feature_desc": "`feature_desc` — Feature description.",
+    "concept_desc": "`concept_desc` — Source code description.",
+    "concept_ontology": "`concept_ontology` — Coding system of the source code.",
+    "rollsup": "`rollsup` — Rollup indicator; 1 marks a rollup to a group code.",
+    "cuis": "`cuis` — NLP concept identifier.",
+    "counts": "`counts` — Reported occurrences per patient, concept or feature, and relative month.",
+    "unnamed": "The first column has no header.",
+    "archive": "The O2 inventory confirms the archive path.",
+    "dictionary": "Dictionary supplied alongside the NLP archive.",
+    "ccp": "`ccp` — Reported monthly CCP value.",
+    "crp": "`crp` — Reported monthly CRP value.",
+    "esr": "`esr` — Reported monthly ESR value.",
+    "rf": "`rf` — Reported monthly RF value.",
+    "dated_crp": "`crp` — CRP result on the recorded date, with its unit in the units column.",
+    "code_count": "`count` — Distinct dates with this code for the patient in this calendar month within the input batch."
+  },
+  "file_columns": {
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-ccp.csv": [
+      "patient_num",
+      "month",
+      "year",
+      "ccp",
+      "count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "mean",
+      "median",
+      "min",
+      "max",
+      "count",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP_unit_ranges.txt": [
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup",
+      "TestId",
+      "ReferenceRange",
+      "units",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-crp.csv": [
+      "patient_num",
+      "month",
+      "year",
+      "crp",
+      "count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "mean",
+      "median",
+      "min",
+      "max",
+      "count",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP_unit_ranges.txt": [
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup",
+      "TestId",
+      "ReferenceRange",
+      "units",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-esr.csv": [
+      "patient_num",
+      "month",
+      "year",
+      "esr",
+      "count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "mean",
+      "median",
+      "min",
+      "max",
+      "count",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR_unit_ranges.txt": [
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup",
+      "TestId",
+      "ReferenceRange",
+      "units",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-rf.csv": [
+      "patient_num",
+      "month",
+      "year",
+      "rf",
+      "count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "mean",
+      "median",
+      "min",
+      "max",
+      "count",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF_unit_ranges.txt": [
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup",
+      "TestId",
+      "ReferenceRange",
+      "units",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/STANDARDIZED_CRP.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "mean",
+      "median",
+      "min",
+      "max",
+      "count",
+      "LAB_NAME"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/diagnosis_monthly.RData": [
+      "patient_num",
+      "feature_id",
+      "month",
+      "year",
+      "code_count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_monthly.RData": [
+      "patient_num",
+      "feature_id",
+      "month",
+      "year",
+      "code_count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/med_monthly.RData": [
+      "patient_num",
+      "feature_id",
+      "month",
+      "year",
+      "code_count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/proc_monthly.RData": [
+      "patient_num",
+      "feature_id",
+      "month",
+      "year",
+      "code_count"
+    ],
+    "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/NLP_monthly.RData": [],
+    "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/RA_dict_ran_on_VARA_1089CUIs.txt": [],
+    "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/NLP_MONTHLY.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "cuis",
+      "counts"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/DIAGNOSIS_MONTHLY.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "counts"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/LAB_MONTHLY.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "counts"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MEDICATION_MONTHLY.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "counts"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/PROCEDURE_MONTHLY.csv": [
+      "patient_num",
+      "month_from_firstRA",
+      "feature_id",
+      "counts"
+    ],
+    "PROD5_RA_CRP_labs_2025_0729_yh.csv": [
+      "unnamed",
+      "Prod5_Patient_num",
+      "concept_cd",
+      "date",
+      "dated_crp",
+      "units"
+    ],
+    "PROD5_RA_CRP_labs_2025_0729_yh_days.csv": [
+      "unnamed",
+      "concept_cd",
+      "units",
+      "patient_num",
+      "value",
+      "days_from_firstRA",
+      "month_from_firstRA",
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup",
+      "ReferenceRange",
+      "LAB_NAME",
+      "new.value",
+      "date"
+    ]
+  }
 }

@@ -20,6 +20,22 @@ def ask(client, query, previous=None):
     return r.json()
 
 
+def test_raprod5_exploration_from_overview(client):
+    overview = ask(client, 'What MGB RA data do we have?')
+    prior = overview['context_dataset_ids']
+    assert prior == ['MGB_RAPROD5']
+    assert any(b.get('files') for b in overview['resources'][0]['blocks'])
+    for question, expected in [
+        ('How many patients have each lab test?', 'CRP 43,945'),
+        ('How is the relative month defined in MGB RA?', 'Day 31 is month 2'),
+        ('How is the calendar month defined in MGB RA?', 'first to the last day'),
+        ('What years do the records cover?', '16 future-dated rows'),
+        ('Which scripts are on O2?', '/CALENDAR_MONTH/lab_value_aggregation.R'),
+        ('Can we link these patients to a registry?', 'BRASS'),
+    ]:
+        assert expected in ask(client, question, prior)['answer']
+
+
 def test_new_member_and_real_data_download_scope(client):
     result=ask(client,'I am new. What can I find here?')
     assert result['intent']=='resource_inventory'

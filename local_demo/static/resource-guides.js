@@ -81,6 +81,20 @@ function resourceLocationView(resource) {
 function resourceBlocks(blocks) {
   const body = el('div');
   for (const block of blocks || []) {
+    if (block.files) {
+      const content = el('div');
+      for (const file of block.files) {
+        const detail = el('div');
+        detail.append(disclosure('File path', el('code',file.path,'source-location')));
+        const definitions = el('div');
+        for (const column of file.columns) definitions.append(markdownDocument(column));
+        if (file.columns.length) detail.append(disclosure('Column descriptions', definitions));
+        if (block.kind === 'file') content.append(el('h4',file.name),detail);
+        else content.append(disclosure(file.name,detail));
+      }
+      body.append(block.kind === 'file' ? content : disclosure('Explore files',content));
+      continue;
+    }
     body.append(el('h4', block.title));
     if (block.text) body.append(markdownDocument(block.text));
     if (block.items?.length) {
