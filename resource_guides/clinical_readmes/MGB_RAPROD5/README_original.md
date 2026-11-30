@@ -1,8 +1,8 @@
 # MGB rheumatoid arthritis EHR data (RAPROD5)
 
-RAPROD5 contains diagnosis, medication, procedure, laboratory and NLP data for MGB patients with at least one RA diagnosis code, according to the source README. The README identifies Brigham and Women’s Hospital as the source and gives August 29, 2023 as the data cutoff.
+RAPROD5 contains diagnosis, medication, procedure, laboratory and NLP data for MGB patients with at least one RA diagnosis code, according to the source README.
 
-**Current contact:** Enci Cai (Past Vidul). Original README by Vidul Panickan.  
+**Current contact:** Enci Cai. Calendar aggregation scripts: Sara M Sweet.  
 **O2 folder:** `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5`  
 Paths below are relative to this folder.
 
@@ -18,7 +18,33 @@ Paths below are relative to this folder.
 | Lab values by relative month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/` | CCP, CRP, ESR, RF and STANDARDIZED_CRP CSVs. Columns: `patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME`. The CRP and STANDARDIZED_CRP files each have 355,212 rows and 43,945 patients. |
 | Lab values by calendar month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/` | Separate CCP, CRP, ESR and RF CSVs. Each has `patient_num, month, year`, the marker column (e.g., `crp`) and `count`. Across these four files: 58,386 distinct patient IDs. The meaning of the marker summary and the unit convention need curator confirmation. |
 
-Calendar-month R archives are also listed under `CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/` (diagnosis, lab, medication and procedure) and `NLP_MONTH_LEVEL/CALENDAR_LEVEL/` (NLP), both under `PROCESSED/MONTHLY/`. Their schemas were not inspected in this run.
+### Measured lab values
+
+PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP.csv, CRP.csv, ESR.csv, RF.csv and STANDARDIZED_CRP.csv. Columns: patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME.
+
+PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Confirm the calendar summary statistic and units with Sara. Visit-level LAB files contain value and unit.
+
+### Calendar-month code counts
+
+PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.
+
+Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join.
+
+### Lab unit dictionaries
+
+PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt and RF_unit_ranges.txt. Columns: feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, TestId, ReferenceRange, units, LAB_NAME.
+
+### Dated CRP extracts
+
+PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.
+
+PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date. Confirm the conversion for new.value with Sara.
+
+### Calendar-month NLP
+
+PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026. The counting rule and dictionary scope need confirmation.
+
+File updates in 2026 describe processing dates. Patient observation ranges will be checked by file.
 
 ## How many patients have data?
 
@@ -47,225 +73,6 @@ The four relative-month codified CSVs together contain **74,277 distinct IDs** a
 - **Codebooks:** `METADATA/CODEBOOKS/CODIFIED_CODEBOOK/` contains four domain-specific text files. The source README describes the raw codes, group codes, descriptions and rollup flags. The NLP dictionary in `METADATA/CODEBOOKS/NLP_CODEBOOK/` has columns `CUI, STR, is_in_phy, is_in_sjc, is_in_tjc, is_in_ONCE`.
 - **First RA date:** The README describes `METADATA/RAPROD5_1stRADate.csv` with `PATIENT_NUM, First_RA_DT, CONCEPT_CD`. This filename was absent from the returned inventory. Confirm the current location before using it for a join.
 - **BRASS:** The README identifies a link by RAPROD5 patient ID to `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`. The inventory lists `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`. Ask the maintainer for the intended join file and key before reproducing the linkage.
-- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. Their contents were outside this scan.
+- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. The supplied lab-value excerpt repeats the code-count workflow. Sara can confirm the script used to generate measured values.
 
-**Sources:** Vidul Panickan’s RAPROD5 readme.txt and O2 profiling run `run_20261127_222605_JDLdcI` (November 27, 2026). The profile read 222 of 311 inventoried files. Other entries include scripts, two Excel workbooks, five R archives, codebooks and root-level CSVs. Folder counts refer to profiled tables only.
-
-
----
-
-# Original README by Vidul Panickan
-
-# Dataset 
-Name: RAPROD5
-Maintainer: Vidul Panickan
-Contact: vidul@hms.harvard.edu
-
-
-
-## Data Overview
-
-Directory Structure:
-
-RAPROD5
-├── METADATA
-│   ├── i2b2metadata_20230829_RAProd5.csv
-│   ├── PROD5_Demographics.xlsx
-│   ├── RAPROD5_1stRADate.csv
-│   ├── DATA_SUMMARY
-│   └── CODEBOOKS
-│       ├── CODIFIED_CODEBOOK
-│       └── NLP_CODEBOOK
-|
-├── PROCESSED
-│   ├── VISIT
-│   │   ├── CODIFIED_VISIT_LEVEL
-│   │   │   ├── DIAGNOSIS
-│   │   │   ├── LAB
-│   │   │   └── MEDICATION
-│   │   └── NLP_VISIT_LEVEL
-│   │       └── ROLLED
-│   └── MONTHLY
-│       ├── CODIFIED_MONTH_LEVEL
-│       └── NLP_MONTH_LEVEL
-|
-├── RAW
-│   ├── CODIFIED_VISIT_LEVEL
-│      ├── DIAGNOSIS
-│      ├── LAB
-│      ├── MEDICATION
-│      └── PROCEDURE
-|   
-├── SCRIPTS
-└── README.txt
-
-
-
-
-
-# Data Description 
-
-This directory consists of both raw and processed EHR data sourced from  Brigham and Women’s Hospital (BWH) RAPROD5 dataset.
-The RAPROD dataset consistes of EHR data consisiting of Diagnosis, Labs, Medications and Procedures from MGB patients having 
-atleast one RA Diagnosis code. The latest version of RAPROD pull is RAPROD5
-
-# Data Summary
-Data date cutoff: 2023/08/29
-EHR Code Descriptions: RAPROD5/METADATA/CODEBOOKS
-Visit level code frequency: RAPROD5/METADATA/DATA_SUMMARY
-Code level patient frequency: RAPROD5/METADATA/DATA_SUMMARY
-Number of patients having atleast one code under each code category:
-|--------------|-----------|-----------|------------|--------|
-| Category     | Diagnosis | Procedure | Medication | Lab    |
-|--------------|-----------|-----------|------------|--------|
-| Patient Count| 74,282    | 73,210    | 68,251     | 70,035 |
-|--------------|-----------|-----------|------------|--------|
-
-
-
-Linked Datasets:
-RAPROD5 is also linked to BRASS DATA using RAPROD5 patient id. This can be obtained from /n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS
-
-
-
-## File formats and descriptions
-
-# METADATA
-RAPROD5/METADATA: METADATA on RAPROD5 data 
-RAPROD5/METADATA/i2b2metadata_20230829_RAProd5.csv: I2B2 Metatable containing all metadata on raw level codes. For dataset maintainers reference 
-
-RAPROD5/METADATA/PROD5_Demographics.xlsx: RAPROD5 Patient Demographics containing BIRTH DATE, DEATH DATE, SEX, RACE 
-File Format:
-|-------------|------------|------------|--------|-------------|---------|
-| Patient_Num | BIRTH_DATE | DEATH_DATE | SEX_CD | LANGUAGE_CD | RACE_CD |
-|-------------|------------|------------|--------|-------------|---------|
-
-patient_num - patient id for RAPROD5 dataset
-
-RAPROD5/METADATA/RAPROD5_1stRADate.csv: Date of first RA Diagnosis for each patient in RAPRODD5 dataset.
-File Format:
-|-------------|-------------|------------|
-| PATIENT_NUM | First_RA_DT | CONCEPT_CD |
-|-------------|-------------|------------|
-PATIENT_NUM - patient id for RAPROD5 dataset
-First_RA_DT - date of first RA diagnosis code recorded for a patient
-
-
-RAPROD5/METADATA/Maintainers_file.txt: For dataset maintainer for detailed summary
-
-RAPROD5/METADATA/DATA_SUMMARY: Vist level code frequency and patient count per code. 
-
-CODETYPE_code_frequency.csv  
-|------------|-----------|
-| feature_id | frequency |
-|------------|-----------|
-feature_id - corresponds to a rolledup code (group code) such as  PheCode, RxNorm, LOINC, CCS etc
-frequency - number of times a feature_id was recorded in visit level data
-
-CODETYPE_patient_summary.csv 
-|------------|---------------|
-| feature_id |total_patients |
-|------------|---------------|
-feature_id - corresponds to a rolledup code (group code) such as  PheCode, RxNorm, LOINC, CCS etc
-total_patients- total number of patients having the feature_id 
-
-
-RAPROD5/METADATA/CODEBOOKS: Mappings from raw level ehr codes to common ontology and group codes can be found here. The files include codes and code descriptions
-
-RAPROD5/METADATA/CODEBOOKS/CODIFIED_CODEBOOK: Codified data code descriptions and rollup info
-Format:
-|--------------|------------|--------------|------------------|--------------|--------------|------------------|---------|
-| feature_type | feature_id | feature_desc | concept_ontology | concept_code | concept_desc | concept_code_new | rollsup |
-|--------------|------------|--------------|------------------|--------------|--------------|------------------|---------|
-feature_type- Type of code. Eg: DIAGNOSIS, MEDICATION, LAB, PROCEDURE
-feature_id - group code (parent level code) under which raw codes are grouped. Eg: PheCode, RxNorm Ingredient, LOINC, CCS
-feature_desc- description of feature id
-concept_ontology - ontology of the local code
-concept_code - RAW ehr code found from the extracted data Eg: 714.1, ODA123
-concept_desc - concept code description
-concept_code_new - RAW ehr code prefixed with the raw coding system Eg: ICD9, ODA:123
-rollsup - if rollsup is 1, concept_code gets rolledup to a feature_id (group_code). if rollsup is 0,  concept_code does not get rolledup to a feature_id. 
-
-RAPROD5/METADATA/CODEBOOKS/NLP_CODEBOOK/RA_DictUnqCUIs_Once_DisAct_05DEC2023_Vid.csv: NLP data cui descriptions
-
-
-
-# PROCESSED
-
-RAPROD5/PROCESSED: RAPROD5 rolled up data split into Diagnosis, Medication, Procedures, Lab and NLP data
-
-RAPROD5/PROCESSED/VIST: RAPROD5 rolled up data at visit level
-
-RAPROD5/PROCESSED/VISIT/CODIFIED_VISIT_LEVEL
-Format:
-|--------------|---------------------|---------------------|------------|--------|
-| patient_num  | days_from_firstRA   | month_from_firstRA  | feature_id | rollsup|
-|--------------|---------------------|---------------------|------------|--------|
-patient_num - patient id for RAPROD5 dataset
-feature_id - group code (parent level code) Eg: PheCode, RxNorm Ingredient, LOINC, CCS. 
-days_from_firstRA - Number of Days from first RA diagnosis to the date a feature_id was recorded. If the same feature id is recorded mulitple times, we remove duplicates and only keep one record.
-month_from_firstRA -  Number of Months from first RA diagnosis to the date a feature_id was recorded
-rollsup - if rollsup is 1,  feature_id is a parent code (group_code) Eg: PheCode, RxNorm Ingredient, LOINC, CCS.  if rollsup is 0, feature_id is the raw ehr code. 
-
-RAPROD5/PROCESSED/VISIT/NLP_VISIT_LEVEL
-Format:
-|-------------|------|-------------------|-------------------|
-| patient_num | cuis | days_from_firstRA | month_from_firstRA|
-|-------------|------|-------------------|-------------------|
-patient_num - patient id for RAPROD5 dataset
-CUIs - UMLS Concept / CUI Eg: The CUI for Asthma is C0004096
-days_from_firstRA - Number of Days from first RA diagnosis to the date a CUI was recorded. If the same feature id is recorded mulitple times on the same day, we remove duplicates and only keep one record.
-month_from_firstRA -  Number of Months from first RA diagnosis to the date a CUI was recorded
-
-
-RAPROD5/PROCESSED/MONTHLY: RAPROD5 rolled up data at month level. The logic used for computing monthly counts is provided under the #CODE section
-
-RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL:
-Format:
-|-------------|-------------------|------------|--------|
-| patient_num | month_from_firstRA| feature_id | counts |
-|-------------|-------------------|------------|--------|
-patient_num - patient id for RAPROD5 dataset
-feature_id - group code (parent level code) Eg: PheCode, RxNorm Ingredient, LOINC, CCS.
-days_from_firstRA - Number of Days from first RA diagnosis to the date a feature_id (rolledup ehr code) was recorded. If the same feature id is recorded mulitple times on the same day, we remove duplicates and only keep one record.
-month_from_firstRA -  Number of Months from first RA diagnosis to the date a feature_id was recorded
-counts - Number of time a feature id was recorded in a given month
- 
-
-RAPROD5/PROCESSED/MONTHLY/NLP_MONTH_LEVEL:
-Format:
-|-------------|-------------------|------|--------|
-| patient_num | month_from_firstRA| cuis | counts |
-|-------------|-------------------|------|--------|
-patient_num - patient id for RAPROD5 dataset
-cuis - UMLS Concept / CUI Eg: The CUI for Asthma is C0004096
-month_from_firstRA -  Number of Months from first RA diagnosis to the date a CUI was recorded
-counts - Number of time a CUI was recorded in a given month
-
-
-
-# RAW
-RAPROD5/RAW: RAPROD5 data at the raw level (not rolled) split into Diagnosis, Medication, Procedures, Lab and NLP data. The RAW NLP data is not saved in this folder
-
-
-
-
-# SCRIPTS
-RAPROD5/SCRIPTS: Maintaners Script for summary analysis
-
-
-
-##CODE 
-#Getting Monthly Counts: Both the EHR codified and NLP data consits of month information relative to first RA diagnosis. This information is calculated as follows:
-
-def get_month(days):
-    if days == 0:
-        return 1
-
-    elif days > 0:
-        return math.ceil(days / 30)
-
-    elif days < 0:
-        return math.floor(days / 30)
-
-here days is the number of days from first ra diagnosis date to codE(feature_id or CUI) date.  For example if RA_first_date is 30/11/2023 and code date is 20/11/2023, then days = -10 days
+**Sources:** RAPROD5 source README, November 27 O2 inventory, supplied headers, screenshots and calendar aggregation excerpts.

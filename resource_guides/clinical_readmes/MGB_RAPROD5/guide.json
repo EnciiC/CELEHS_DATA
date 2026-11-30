@@ -1,10 +1,40 @@
 {
-  "overview": "MGB RAPROD5 contains diagnosis, medication, procedure, laboratory and NLP data for MGB patients with at least one RA diagnosis code. It is stored on O2. The documented data cutoff is August 29, 2023.",
+  "overview": "MGB RAPROD5 contains diagnosis, medication, procedure, laboratory and NLP data for MGB patients with at least one RA diagnosis code. It is stored on O2. Calendar-month and first-RA-relative files are available, along with measured lab values and dated CRP extracts.",
   "locations": [
     {
       "label": "RAPROD5 on O2",
       "kind": "data",
       "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5"
+    },
+    {
+      "label": "Calendar codes",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/"
+    },
+    {
+      "label": "Calendar lab values",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/"
+    },
+    {
+      "label": "Relative-month labs and unit dictionaries",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/"
+    },
+    {
+      "label": "Calendar NLP",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/"
+    },
+    {
+      "label": "Dated CRP",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROD5_RA_CRP_labs_2025_0729_yh.csv"
+    },
+    {
+      "label": "CRP with relative days",
+      "kind": "data",
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROD5_RA_CRP_labs_2025_0729_yh_days.csv"
     }
   ],
   "sections": [
@@ -25,7 +55,7 @@
       ],
       "match": "contact|maintain|responsible|in charge|access",
       "items": [
-        "Enci Cai (Past Vidul). Previous maintainer: Vidul Panickan."
+        "Enci Cai is the RAPROD5 contact. Sara M Sweet wrote the calendar aggregation scripts."
       ]
     },
     {
@@ -45,9 +75,10 @@
         "files",
         "columns"
       ],
-      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?",
+      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b",
       "items": [
-        "Raw and processed visit-level LAB files include value and unit. For monthly CRP relative to first RA diagnosis, use PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv (mean, median, min, max, count). For calendar time, use CALENDAR_MONTH/lab_values/monthly-crp.csv under CODIFIED_MONTH_LEVEL (patient_num, month, year, crp, count). The calendar summary method and units need confirmation."
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP.csv, CRP.csv, ESR.csv, RF.csv and STANDARDIZED_CRP.csv. Columns: patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME.",
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Confirm the calendar summary statistic and units with Sara. Visit-level LAB files contain value and unit."
       ]
     },
     {
@@ -87,7 +118,7 @@
       "views": [],
       "match": "count mean|counts mean|count represent|counts represent|deduplicat|distinct days",
       "items": [
-        "Counts are reported per patient, feature and relative month. A lab count reaches 619, so it cannot represent distinct days alone. The exact counting and deduplication rules need curator confirmation."
+        "Calendar codified counts are distinct dates per patient and code within each input batch. The counting rule for relative-month CSVs needs confirmation; the largest observed relative-month lab count is 619."
       ]
     },
     {
@@ -95,9 +126,9 @@
       "views": [
         "statistics"
       ],
-      "match": "cohort|eligible|cutoff|coverage|date range",
+      "match": "cohort|eligible|cutoff|coverage|date range|2026|latest date|last date|through",
       "items": [
-        "The README specifies at least one RA diagnosis code and an August 29, 2023 cutoff. The profiled diagnosis visit files contain 74,282 patients. The full eligible roster and earliest usable dates need confirmation."
+        "The diagnosis visit files contain 74,282 patients. Calendar files were updated in 2026. The earliest and latest observed dates are being checked separately for each file."
       ]
     },
     {
@@ -119,6 +150,52 @@
       "items": [
         "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label. The label definition and number of KOMAP-positive patients need confirmation."
       ]
+    },
+    {
+      "title": "Calendar-month code counts",
+      "match": "calendar.*(?:codified|diagnos|procedure|medication|lab count)|(?:codified|diagnos|procedure|medication|lab count).*calendar|aggregation r",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.",
+        "Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join."
+      ]
+    },
+    {
+      "title": "Lab unit dictionaries",
+      "match": "unit ranges|reference range|lab codebook|testid",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt and RF_unit_ranges.txt. Columns: feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, TestId, ReferenceRange, units, LAB_NAME."
+      ]
+    },
+    {
+      "title": "Dated CRP extracts",
+      "match": "crp.*(?:extract|dated|root|days|yh)|(?:extract|dated|root).*crp|prod5 ra crp",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.",
+        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date. Confirm the conversion for new.value with Sara."
+      ]
+    },
+    {
+      "title": "Calendar-month NLP",
+      "match": "calendar.*(?:nlp|cui)|(?:nlp|cui).*calendar|vara|1089",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026. The counting rule and dictionary scope need confirmation."
+      ]
     }
   ],
   "columns": [
@@ -131,6 +208,18 @@
     "value",
     "unit",
     "cuis",
-    "counts"
+    "counts",
+    "month",
+    "year",
+    "count",
+    "mean",
+    "median",
+    "min",
+    "max",
+    "LAB_NAME",
+    "units",
+    "ReferenceRange",
+    "new.value",
+    "date"
   ]
 }
