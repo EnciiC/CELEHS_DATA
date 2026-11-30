@@ -4,6 +4,14 @@ import re
 from .resource_guides import norm, purpose
 
 
+RA_IDS = ('MGB_RAPROD5', 'KDI_RA')
+INVENTORY_WORDS = set(
+    'what which do did does we you i our your the lab have had has got is are was were there '
+    'any all some kinds types of data dataset datasets resource resources available availability '
+    'currently current now here please show list me can could find for on about in tell see'.split()
+)
+
+
 def clinical_guide_answer(catalog, query, previous, selection):
     library = catalog.library
     q = norm(query)
@@ -11,15 +19,23 @@ def clinical_guide_answer(catalog, query, previous, selection):
         return None
     named = library.explicit(query)
     ids = named or ([selection['id']] if selection and selection.get('kind')=='resource' else previous or [])
-    if not named and re.search(r'\b(ra|rheumatoid arthritis)\b', q):
+    ra = re.search(r'\b(ra|rheumatoid arthritis)\b', q)
+    broad_ra = bool(ra) and set((q[:ra.start()] + ' ' + q[ra.end():]).split()) <= INVENTORY_WORDS
+    ra_site_selected = False
+    if not named and (ra or (set(ids) == set(RA_IDS) and q in {'mgb', 'bwh', 'kdi', 'o2'})):
         if re.search(r'\b(mgb|bwh)\b', q):
             ids = ['MGB_RAPROD5']
+            ra_site_selected = True
+        elif q == 'o2':
+            ids = ['MGB_RAPROD5']
+            ra_site_selected = True
         elif re.search(r'\bkdi\b', q):
             ids = ['KDI_RA']
-        elif not re.search(r'\b(upmc|bch|vinci|va)\b', q) and ids not in (['KDI_RA'], ['MGB_RAPROD5']):
-            options = [library.entries[k] for k in ('MGB_RAPROD5', 'KDI_RA') if k in library.entries]
+            ra_site_selected = True
+        elif not re.search(r'\b(upmc|bch|vinci|va)\b', q) and (broad_ra or ids not in (['KDI_RA'], ['MGB_RAPROD5'])):
+            options = [library.entries[k] for k in RA_IDS if k in library.entries]
             if len(options) == 2:
-                intro = 'Which RA resource would you like to explore: MGB RAPROD5 on O2, or KDI RA clinical notes and disease activity scores?'
+                intro = 'We have two RA resources: MGB RAPROD5 on O2 and KDI RA clinical notes and disease activity scores. Which would you like to explore?'
                 views = [library.view(e, 'overview', query) for e in options]
                 return dict(query=query, engine='catalog', model=None, intent='resource_overview',
                             intro=intro, answer=intro, datasets=[], resources=views,
@@ -30,7 +46,7 @@ def clinical_guide_answer(catalog, query, previous, selection):
     entry = library.entries[ids[0]]
     requested = purpose(query)
     matched = any(re.search(s['match'],q) for s in entry['guide']['sections'])
-    if requested=='compare' or (not named and not matched and requested=='overview' and 'tell me more' not in q):
+    if requested=='compare' or (not named and not ra_site_selected and not matched and requested=='overview' and 'tell me more' not in q):
         return None
     if matched and requested not in {'location','access'}:
         requested='topic'

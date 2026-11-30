@@ -32,6 +32,19 @@ def test_new_member_and_real_data_download_scope(client):
     assert result['intent']=='resource_research'
 
 
+@pytest.mark.parametrize('prior', [[], ['MGB_RAPROD5'], ['KDI_RA'], ['MGB_AD']])
+def test_ra_inventory_with_hosted_chat_enabled(client, prior):
+    body = {'query':'what RA data we had', 'previous_dataset_ids':prior, 'use_llm':True}
+    if prior and prior[0] in {'MGB_RAPROD5','KDI_RA'}:
+        body['selection'] = {'kind':'resource','id':prior[0]}
+    result = client.post('/api/chat',json=body).json()
+    assert result['engine'] == 'catalog'
+    assert set(result['context_dataset_ids']) == {'MGB_RAPROD5','KDI_RA'}
+    assert 'has not been added' not in result['answer']
+    follow = ask(client,'MGB',result['context_dataset_ids'])
+    assert follow['context_dataset_ids'] == ['MGB_RAPROD5']
+
+
 def test_hosted_guides_use_same_sources_and_correct_engine(monkeypatch):
     import asyncio
     from local_demo.agent import Agent
