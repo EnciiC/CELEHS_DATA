@@ -93,7 +93,7 @@ def clinical_guide_answer(catalog, query, previous, selection):
     if not matched and re.fullmatch(r"(?:so )?(?:what(?: s| is) (?:in|inside) (?:it|this|there)|what does (?:it|this) (?:contain|include|have)"
                                     r"|what (?:data|files) (?:does it|is in it|are in it|are there)|what can i find (?:in it|there))", q):
         named = named or ids  # an inventory follow-up about the resource already in focus
-    if requested=='compare' or (not named and not ra_site_selected and not matched and not file_paths and requested=='overview' and 'tell me more' not in q):
+    if (requested=='compare' and not matched) or (not named and not ra_site_selected and not matched and not file_paths and requested=='overview' and 'tell me more' not in q):
         return None
     if matched and (requested not in {'location','access'} or any(s.get('priority', 0) for s in matches)):
         requested='topic'

@@ -228,6 +228,9 @@ class Question(BaseModel):
     selection: Selection | None = None
     # Recent turns ("Q: ... A: ..."), so the model can resolve "that" or "this" in a follow-up.
     history: list[Annotated[str, Field(max_length=600)]] = Field(default_factory=list, max_length=4)
+    # If the question would get a model-written answer, return the documented answer now (model_followup=True)
+    # and let the browser ask again with defer_model=False for the slower checked answer.
+    defer_model: bool = False
 
 
 class ComparisonRequest(BaseModel):
@@ -271,6 +274,15 @@ async def chat(question: Question, request: Request):
     query = question.query.strip()
     if not query: raise HTTPException(422, "Enter a question")
     agent = request.app.state.agent
+    selection = question.selection.model_dump(exclude_none=True) if question.selection else None
+    model_ready = question.use_llm and (not request.app.state.hosting.public or bool(agent.cloud and agent.cloud.ready))
+    if question.defer_model and model_ready and agent.model_plan(query, question.previous_dataset_ids, selection):
+        # Documented answer first (no model call, so outside the chat rate limit); the browser fetches the model answer next.
+        result = await agent.answer(query, question.previous_dataset_ids, False, question.pending_topic, selection,
+                                    history=question.history)
+        result['model_followup'] = True
+        result['warning'] = None
+        return result
     if request.app.state.hosting.public:
         # Chat can remain source-only during setup; no paid calls until both switches are on.
         use_llm = question.use_llm and bool(agent.cloud and agent.cloud.ready)

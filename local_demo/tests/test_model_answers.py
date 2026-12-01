@@ -111,6 +111,35 @@ def test_limitations_list_documented_caveats(client):
     assert {'Lab units', 'CRP file versions'} <= set(titles)
 
 
+def test_model_questions_return_documented_answer_first(client, monkeypatch):
+    agent = app.state.agent
+
+    async def forbidden(*args, **kwargs):
+        pytest.fail('The deferred first answer must not call the model')
+    monkeypatch.setattr(agent, 'structured', forbidden)
+    body = {'query': 'Why are there both calendar month and relative month files?', 'previous_dataset_ids': ['MGB_RAPROD5'],
+            'selection': {'kind': 'resource', 'id': 'MGB_RAPROD5'}, 'use_llm': True, 'defer_model': True}
+    first = client.post('/api/chat', json=body).json()
+    assert first['model_followup'] is True and first['engine'] == 'catalog'
+    assert 'two versions' in first['answer']
+    lookup = client.post('/api/chat', json={**body, 'query': 'How many patients have each lab test?'}).json()
+    assert 'model_followup' not in lookup and 'CRP 43,945' in lookup['intro']
+
+
+def test_one_model_attempt_per_question(catalog):
+    agent = Agent(catalog)
+    calls = []
+
+    async def failing(system, context, schema, **kw):
+        calls.append(1)
+        raise ValueError('Hosted model unavailable or returned invalid JSON')
+    agent.structured = failing
+    result = ask_agent(agent, 'What is the difference between CRP.csv and STANDARDIZED_CRP.csv?', ['MGB_RAPROD5'],
+                       {'kind': 'resource', 'id': 'MGB_RAPROD5'})
+    assert len(calls) == 1
+    assert 'does not document how they differ' in result['answer'] and result['warning']
+
+
 def test_chat_accepts_bounded_history(client):
     result = chat(client, 'Who do I contact?', ['MGB_RAPROD5'], history=['Q: What RA data do we have? A: Two resources.'])
     assert 'Enci Cai' in result['intro']

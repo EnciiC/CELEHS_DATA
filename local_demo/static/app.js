@@ -352,8 +352,19 @@ async function ask(query, comparisonRequest=null) {
   $('#conversation').append(user, box);
   box.scrollIntoView({behavior:'smooth', block:'start'});
   try {
-    const result = await api(comparisonRequest?'/api/compare':'/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(comparisonRequest||{query, previous_dataset_ids:state.previous, pending_topic:state.pending, selection:state.selection, use_llm:true, history:state.history})});
+    const body = comparisonRequest || {query, previous_dataset_ids:state.previous, pending_topic:state.pending, selection:state.selection,
+      use_llm:true, history:state.history, defer_model:true};
+    const post = payload => api(comparisonRequest?'/api/compare':'/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    let result = await post(body);
+    if (result.model_followup) {
+      // Show the documented answer at once; replace it with the model's checked answer when that arrives.
+      clearTimeout(slow);
+      renderAnswer(result, box);
+      const pending = el('p', 'Writing a fuller answer with the model and checking it against the documentation…', 'thinking model-pending');
+      box.querySelector('.answer-intro')?.after(pending);
+      try { result = await post({...body, defer_model:false}); }
+      catch (error) { result = {...result, warning:'The model answer is not available right now. The documented answer is shown.'}; }
+    }
     state.previous = result.context_dataset_ids ?? result.datasets.map(s => s.dataset.id);
     state.pending = result.pending_topic || null;
     state.selection = result.selection || null;
