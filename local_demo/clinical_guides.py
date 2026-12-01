@@ -10,6 +10,44 @@ INVENTORY_WORDS = set(
     'any all some kinds types of data dataset datasets resource resources available availability '
     'currently current now here please show list me can could find for on about in tell see'.split()
 )
+STOPWORDS = set('a an the is are was were do does did how what which why when where who of in on for to and or '
+                'i we you it this that these those be can could would should with by from me my our there have has '
+                'tell show give about any all'.split())
+
+
+def section_file_name(path):
+    return path.rstrip('/').rsplit('/', 1)[-1]
+
+
+def best_item(items, query):
+    """Pick the documented sentence that shares the most content words with the question."""
+    words = set(norm(query).split()) - STOPWORDS
+    # Sentences that open with the asked-about term ("Calendar month (...): ...") define it; weight their opening words.
+    scored = [(len(words & set(norm(item).split())) + 2 * len(words & set(norm(item).split()[:3])), -i, item)
+              for i, item in enumerate(items)]
+    return max(scored)[2] if scored else None
+
+
+def explorer_lines(tree):
+    focus = tree['focus']
+    category = next(c for c in tree['categories'] if c['id'] == focus['category'])
+    lines = [category['label'] + ': ' + ', '.join(i['label'] for i in category['items'])]
+    item = next((i for i in category['items'] if i['id'] == focus['item']), None)
+    if item:
+        lines += [f"{f['role']}: {f['name']}" for f in item['files']]
+        if item.get('dictionary'):
+            lines.append(f"{item['dictionary']['role']}: {item['dictionary']['name']}")
+    return lines
+
+
+def guide_focus(catalog, query, previous, selection):
+    """Return the single clinical guide a question is about, if the context establishes one."""
+    library = catalog.library
+    named = [i for i in library.explicit(query) if 'guide' in library.entries.get(i, {})]
+    if named:
+        return named[0] if len(named) == 1 else None
+    ids = [selection['id']] if selection and selection.get('kind') == 'resource' else previous or []
+    return ids[0] if len(ids) == 1 and 'guide' in library.entries.get(ids[0], {}) else None
 
 
 def clinical_guide_answer(catalog, query, previous, selection):
@@ -40,15 +78,21 @@ def clinical_guide_answer(catalog, query, previous, selection):
                 return dict(query=query, engine='catalog', model=None, intent='resource_overview',
                             intro=intro, answer=intro, datasets=[], resources=views,
                             sources=[v['source'] for v in views], context_dataset_ids=[e['id'] for e in options],
-                            selection=None, pending_topic=None, warning=None, compact=False, actions=[], elapsed_seconds=0)
+                            selection=None, pending_topic=None, warning=None, compact=False,
+                            actions=[{'label': 'MGB RAPROD5', 'query': 'MGB'}, {'label': 'KDI RA', 'query': 'KDI'}],
+                            elapsed_seconds=0)
     if len(ids)!=1 or ids[0] not in library.entries or 'guide' not in library.entries[ids[0]]:
         return None
     entry = library.entries[ids[0]]
     requested = purpose(query)
     file_paths = [path for path in entry['guide'].get('file_columns', {})
-                  if re.search(r'(?<![\w.-])' + re.escape(path.rsplit('/', 1)[-1]) + r'(?![\w-])', query, re.I)]
+                  if not path.endswith('/') and
+                  re.search(r'(?<![\w.-])' + re.escape(section_file_name(path)) + r'(?![\w-])', query, re.I)]
     matches = [s for s in entry['guide']['sections'] if re.search(s['match'],q)]
     matched = bool(matches)
+    if not matched and re.fullmatch(r"(?:so )?(?:what(?: s| is) (?:in|inside) (?:it|this|there)|what does (?:it|this) (?:contain|include|have)"
+                                    r"|what (?:data|files) (?:does it|is in it|are in it|are there)|what can i find (?:in it|there))", q):
+        named = named or ids  # an inventory follow-up about the resource already in focus
     if requested=='compare' or (not named and not ra_site_selected and not matched and not file_paths and requested=='overview' and 'tell me more' not in q):
         return None
     if matched and (requested not in {'location','access'} or any(s.get('priority', 0) for s in matches)):
@@ -70,13 +114,31 @@ def clinical_guide_answer(catalog, query, previous, selection):
             file = library.file_detail(guide, path)
             view['blocks'].append(dict(title=file['name'], kind='file', files=[file], text=None, items=[]))
         view['show_locations'] = False
-    if not view['blocks'] and not view['show_locations']:
+    if requested == 'limitations' and view['blocks']:
+        intro = 'The README documents these caveats. Confirm anything else with the dataset contact.'
+    if requested == 'overview' and not file_paths:
+        # Lead with what the resource is; the explorer below shows what is inside.
+        intro = entry['guide']['overview']
+        view['blocks'] = [b for b in view['blocks'] if b['title'] != 'What it is']
+    if requested == 'topic':
+        # Lead with the documented sentence that answers the question; keep the rest as supporting detail.
+        candidates = [item for b in view['blocks'] if b['kind'] == 'bullets' for item in b['items']]
+        lead = best_item(candidates, query)
+        if lead:
+            intro = lead
+            for block in view['blocks']:
+                if lead in block['items']:
+                    block['items'] = [i for i in block['items'] if i != lead]
+            view['blocks'] = [b for b in view['blocks'] if b['kind'] != 'bullets' or b['items'] or b['text']]
+    if not view['blocks'] and not view['show_locations'] and intro == entry['label']:
         intro='The README does not document that detail.'
     lines=[intro]
     for block in view['blocks']:
         if block['kind'] == 'file':
             file = block['files'][0]
             lines.extend([file['path'], *file['columns']])
+        elif block['kind'] == 'explorer':
+            lines.extend(explorer_lines(block['explorer']))
         elif block['text'] or block['items']:
             lines.append(block['text'] or '\n'.join(block['items']))
     if view['locations'] and all(loc['kind']=='code' for loc in view['locations']):
@@ -84,4 +146,5 @@ def clinical_guide_answer(catalog, query, previous, selection):
     return {'query':query,'engine':'catalog','model':None,'intent':'resource_'+requested,
             'intro':intro,'answer':'\n\n'.join(lines),'datasets':[],'resources':[view],
             'sources':view['sources'],'context_dataset_ids':ids,'selection':{'kind':'resource','id':ids[0]},
-            'pending_topic':None,'warning':None,'compact':False,'actions':[],'elapsed_seconds':0}
+            'pending_topic':None,'warning':None,'compact':False,'actions':[],'elapsed_seconds':0,
+            'matched_sections':[s['title'] for s in matches]}

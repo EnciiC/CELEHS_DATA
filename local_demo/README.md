@@ -79,6 +79,17 @@ No model training or fine-tuning has been performed. The installed gpt-oss:20b w
 
 This is a hybrid prototype. The local model now interprets meaningful questions before dataset selection, including unfamiliar research subjects and synonyms. It distinguishes documented matches, unconfirmed subjects, clarification requests and simple source-backed explanations. It can draft a relevant clarification or a short explanation of rows/columns; it cannot establish availability from general medical knowledge. Paths, source statistics, storage decisions and schemas still use validated source fields and controlled rendering. Greetings and basic help are lightweight application responses.
 
+### Model-written answers (November 30, 2026)
+
+Factual lookups (counts, definitions, storage, contacts) still come straight from the documentation. The model now also writes short answers when a question needs reasoning or a follow-up the section matcher cannot place:
+
+- **About one resource or dataset** (`guide_qa.py`): "Why are there both calendar and relative month files?", "Which file should I start with for CRP over time?", "How would I define baseline CRP?", "Suggest a study design using RAPROD5". The model sees that entry's README sections, file explorer and the last three turns of the conversation, so "that" and "this" resolve.
+- **Across the inventory** (`recommend.py`): "Which dataset would be best to study inflammation markers over time?" returns ranked entries with a reason and a check for each. "Compare the IBD and RA datasets" falls back to a model comparison when the documented comparison cannot place both targets.
+
+Every answer is checked before it is shown. Numbers, filenames and backticked names must appear in the documentation or the user's question. A second model pass labels each sentence as fact, advice or caveat, and a fact must quote the documentation or use only documented terms; unsupported fact sentences are removed. If the opening sentence or most of the answer is unsupported, the documented answer is shown with a warning instead. The documentation behind the answer is shown underneath, collapsed.
+
+**File explorer for README guides.** A guide can define `explorer` in its `guide.json`: categories (for RAPROD5: Labs, Codified EHR, NLP, Visit-level records, Codebooks & dictionaries, Cohort & linkage, Scripts), items within each (for example CRP, ESR, CCP, RF), and each item's files with a role such as "By month since first RA diagnosis" or "By calendar month", plus an optional unit dictionary. Every explorer path must have an entry in `file_columns` (folders end in `/`). Sections can name the explorer category they belong to (`"explorer": "labs"`) so a topic answer opens the right category.
+
 The evaluation questions test that behavior; they are not training examples that update model weights. Synthetic CSV rows are preview material, not a model-training dataset. Adding or correcting documentation requires updating the prepared records/index, not retraining the model.
 
 ## Conversation and missing datasets

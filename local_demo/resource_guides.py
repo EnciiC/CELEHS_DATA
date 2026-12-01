@@ -262,10 +262,42 @@ class ResourceLibrary:
 
     @staticmethod
     def file_detail(guide, path):
-        folder, _, name = path.rpartition('/')
+        is_folder = path.endswith('/')
+        folder, _, name = path.rstrip('/').rpartition('/')
         full_path = guide['locations'][0]['value'].rstrip('/') + '/' + path
         columns = [guide['field_notes'][key] for key in guide['file_columns'][path]]
-        return dict(name=name, folder=folder, path=full_path, columns=columns)
+        return dict(name=name + ('/' if is_folder else ''), folder=folder, path=full_path, columns=columns,
+                    is_folder=is_folder)
+
+    @classmethod
+    def explorer(cls, guide, query='', category=None):
+        """Resolve the guide's category → item → file tree, optionally focused on a category/item."""
+        tree = guide.get('explorer')
+        if not tree:
+            return None
+        categories = []
+        for c in tree['categories']:
+            items = []
+            for item in c['items']:
+                files = [{**cls.file_detail(guide, f['path']), 'role': f['role']} for f in item['files']]
+                dictionary = item.get('dictionary')
+                items.append({'id': item['id'], 'label': item['label'], 'subtitle': item.get('subtitle'),
+                              'facts': item.get('facts', []), 'files': files,
+                              'dictionary': {**cls.file_detail(guide, dictionary['path']), 'role': dictionary['role']}
+                              if dictionary else None})
+            categories.append({'id': c['id'], 'label': c['label'], 'summary': c['summary'],
+                               'facts': c.get('facts', []), 'items': items})
+        focus_item = None
+        q = ' ' + norm(query) + ' '
+        for c in categories:
+            for item in c['items']:
+                names = {norm(item['label'])} | {norm(f['name'].rsplit('.', 1)[0]) for f in item['files']}
+                if any(name and len(name) > 1 and ' ' + name + ' ' in q for name in names):
+                    focus_item = focus_item or (c['id'], item['id'])
+        if focus_item:
+            category = focus_item[0]
+        return {'intro': tree['intro'], 'categories': categories,
+                'focus': {'category': category or categories[0]['id'], 'item': focus_item[1] if focus_item else None}}
 
     def view(self, entry, requested, query):
         if 'guide' in entry:
@@ -279,7 +311,13 @@ class ResourceLibrary:
             blocks = [{'title':s['title'],'items':s['items'],'text':None,'kind':'bullets'} for s in sections]
             if requested in {'overview','research','compare'}:
                 blocks = [{'title':'What it is','items':[],'text':guide['overview'],'kind':'bullets'}]
-            if guide.get('file_columns') and requested in {'overview', 'files', 'columns'}:
+            explorer_category = next((s['explorer'] for s in sections if s.get('explorer')), None) if requested == 'topic' else None
+            tree = self.explorer(guide, query, explorer_category)
+            if tree and (requested in {'overview', 'files', 'columns'} or explorer_category or tree['focus']['item']):
+                if requested in {'files', 'columns'}:
+                    blocks = []
+                blocks.append(dict(title='Explore files', kind='explorer', explorer=tree, items=[], text=None))
+            elif guide.get('file_columns') and requested in {'overview', 'files', 'columns'}:
                 files = [self.file_detail(guide, path) for path in guide['file_columns']]
                 if requested != 'overview':
                     blocks = [dict(title='Files', kind='bullets', items=[], text=guide['overview'])]
@@ -403,7 +441,20 @@ class ResourceLibrary:
                  'start':'Here is how the README says to get started.',
                  'compare':'Here are their formats, contents and storage locations.',
                  'samples':'Here is the resource documentation.',
-                 'research':'Here are resources relevant to your question.'}.get(requested, 'Here is the resource information.')
+                 'research':'Here are resources relevant to your question.',
+                 'access':'Here are the access and sharing rules from the README.',
+                 'files':'Here are the files the README describes.',
+                 'code':'Here is the code the README documents.',
+                 'limitations':'Here are the limitations the README lists.',
+                 'columns':'Here are the columns the README documents.',
+                 'statistics':'Here are the counts the README reports.'}.get(requested, 'Here is the resource information.')
+        if requested == 'overview' and not resource_kind(query):
+            # Answer first: say what the resource is, or name the matching resources.
+            if len(views) == 1:
+                first = re.split(r'(?<=[.!?])\s+', views[0]['description'].strip(), maxsplit=1)[0]
+                intro = f"{views[0]['label']}: {first}"
+            else:
+                intro = f"{len(views)} documented resources match: " + '; '.join(v['label'] for v in views) + '.'
         if requested=='overview' and resource_kind(query)=='notes' and all('Clinical notes' in v['resource_type'] for v in views):
             intro='Clinical notes and annotations are available in the following resources.'
         elif requested=='overview' and resource_kind(query)=='relations':

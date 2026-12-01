@@ -78,9 +78,100 @@ function resourceLocationView(resource) {
   }
   return disclosure('Show location', body);
 }
-function resourceBlocks(blocks) {
+function fieldRows(columns) {
+  // Field notes read "`name` — meaning"; split them into a Column | Meaning table.
+  return columns.map(note => {
+    const [head, ...rest] = note.split(' — ');
+    const names = [...head.matchAll(/`([^`]+)`/g)].map(m => m[1]);
+    return names.length && rest.length ? {Column:names.join(', '), Meaning:rest.join(' — ')} : {Column:'(no header)', Meaning:note};
+  });
+}
+function explorerFile(file) {
+  const row = el('div', null, 'explorer-file');
+  const title = el('div', null, 'explorer-file-title');
+  title.append(el('span', file.role, 'file-role'), el('code', file.name, 'column-name'));
+  row.append(title);
+  const body = el('div', null, 'path-body');
+  body.append(el('code', file.path, 'source-location'),
+    smallButton('Copy path', () => navigator.clipboard.writeText(file.path).then(() => toast('Path copied')).catch(() => toast('Select and copy the path'))));
+  if (file.columns.length) body.append(table(['Column','Meaning'], fieldRows(file.columns), 'field-table'));
+  else body.append(el('p', file.is_folder ? 'Folder. Column details are listed under the item description when documented.' : 'Columns are not documented for this file.', 'note'));
+  row.append(disclosure(file.columns.length ? `Path and ${file.columns.length} columns` : 'Path', body, 'path-disclosure'));
+  return row;
+}
+function explorerItemCard(item) {
+  const card = el('div', null, 'panel-box explorer-item'), heading = el('div', null, 'file-heading');
+  const names = el('div'); names.append(el('h3', item.label));
+  if (item.subtitle) names.append(el('p', item.subtitle, 'item-subtitle'));
+  heading.append(names, el('span', 'DOCUMENTATION ONLY', 'documented-label'));
+  card.append(heading);
+  if (item.facts.length) {
+    const facts = el('ul', null, 'item-facts');
+    for (const fact of item.facts) {const li = el('li'); appendInline(li, fact); facts.append(li);}
+    card.append(facts);
+  }
+  card.append(el('h4', item.files.length > 1 ? 'Files' : 'File', 'explorer-subhead'));
+  for (const file of item.files) card.append(explorerFile(file));
+  if (item.dictionary) card.append(el('h4', 'Units and reference ranges', 'explorer-subhead'), explorerFile(item.dictionary));
+  return card;
+}
+function guideExplorer(tree, startCategory = null, startItem = null) {
+  // Category → item → file card, matching the IBD Files and columns browser.
+  const root = el('div', null, 'guide-explorer');
+  const groups = el('nav', null, 'file-picker file-groups'); groups.setAttribute('aria-label', 'File categories');
+  const summary = el('div', null, 'explorer-summary'), items = el('nav', null, 'file-picker'), area = el('div');
+  items.setAttribute('aria-label', 'Items in this category');
+  function openItem(category, item) {
+    [...items.children].forEach(b => {const on = b.dataset.item === item.id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));});
+    area.replaceChildren(explorerItemCard(item));
+  }
+  function openCategory(id, itemId = null) {
+    const category = tree.categories.find(c => c.id === id) || tree.categories[0];
+    [...groups.children].forEach(b => {const on = b.dataset.group === category.id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));});
+    summary.replaceChildren(el('p', category.summary));
+    for (const fact of category.facts) summary.append(el('p', fact, 'note'));
+    items.replaceChildren(...category.items.map(item => {
+      const b = smallButton(item.label, () => openItem(category, item), ''); b.dataset.item = item.id; return b;
+    }));
+    const item = category.items.find(i => i.id === itemId);
+    if (item) openItem(category, item);
+    else area.replaceChildren(el('p', 'Choose an item to see its files, paths and columns.', 'note explorer-hint'));
+  }
+  for (const category of tree.categories) {
+    const b = smallButton(`${category.label} (${category.items.length})`, () => openCategory(category.id), '');
+    b.dataset.group = category.id; groups.append(b);
+  }
+  root.append(el('p', tree.intro, 'explorer-intro'), groups, summary, items, area);
+  openCategory(startCategory || tree.focus.category, startItem || tree.focus.item);
+  root.openCategory = openCategory;
+  return root;
+}
+function explorerOverview(tree, onPick) {
+  // At-a-glance list of what the resource contains, by category and sub-item.
+  const grid = el('div', null, 'explorer-overview');
+  for (const category of tree.categories) {
+    const card = el('div', null, 'explorer-overview-card');
+    const title = smallButton(category.label, () => onPick(category.id, null), 'explorer-overview-title');
+    const chips = el('div', null, 'explorer-chips');
+    for (const item of category.items) chips.append(smallButton(item.label, () => onPick(category.id, item.id), 'explorer-chip'));
+    card.append(title, el('p', category.summary, 'note'), chips);
+    grid.append(card);
+  }
+  return grid;
+}
+function resourceBlocks(blocks, supporting = false) {
   const body = el('div');
+  const evidence = el('div');
   for (const block of blocks || []) {
+    if (block.kind === 'explorer') {body.append(guideExplorer(block.explorer)); continue;}
+    if (supporting && block.kind === 'bullets') {
+      evidence.append(el('h4', block.title));
+      if (block.text) evidence.append(markdownDocument(block.text));
+      const list = el('ul');
+      for (const text of block.items || []) {const item=el('li');item.append(markdownDocument(text));list.append(item);}
+      if (block.items?.length) evidence.append(list);
+      continue;
+    }
     if (block.files) {
       const content = el('div');
       for (const file of block.files) {
@@ -109,6 +200,7 @@ function resourceBlocks(blocks) {
     }
     for(const item of block.links||[]){const a=link(item.label,item.url);a.target='_blank';a.rel='noopener';body.append(a);}
   }
+  if (evidence.hasChildNodes()) body.prepend(disclosure('Where this comes from in the README', evidence, 'evidence-disclosure'));
   return body;
 }
 async function openResourceReadme(id) {
@@ -150,6 +242,13 @@ function renderResourceResults(result, box) {
   for (const resource of result.resources || []) {
     const section = el('section', null, 'answer-section resource-answer');
     const heading = el('h3', resource.label); heading.append(smallButton('View resource', () => openResource(resource.id)));
+    if (resource.supporting) {
+      // A model answer is already shown above; keep the documentation compact underneath.
+      const readme = el('div', null, 'resource-followups');
+      readme.append(smallButton('Original README', () => openResourceReadme(resource.id), ''));
+      section.append(heading, resourceBlocks(resource.blocks, true), readme);
+      box.append(section); continue;
+    }
     const storage = el('p', null, 'resource-storage'); storage.append(el('strong',(resource.location_label||'Storage')+': '), document.createTextNode(resource.storage));
     section.append(heading, el('span',resource.resource_type,'site-label'), storage, resourceBlocks(resource.blocks),
       resourceLocationView(resource), resourceFollowups(resource));
@@ -170,11 +269,18 @@ async function openResource(id) {
     heading.append(meta);node.append(heading);
     const nav=el('nav',null,'detail-tabs resource-tabs');nav.setAttribute('aria-label','Resource information');
     const area=el('div');
+    const explorerBlock=record.views.files.find(b=>b.kind==='explorer');
     const views={'Overview':'overview','How to start':'start','Files and contents':'files',
-      ...(record.has_columns?{'Columns':'columns'}:{}),...(record.has_access!==false?{'Access':'access'}:{}),...(record.has_code!==false?{'Code':'code'}:{})};
-    function select(label) {
+      ...(record.has_columns&&!explorerBlock?{'Columns':'columns'}:{}),...(record.has_access!==false?{'Access':'access'}:{}),...(record.has_code!==false?{'Code':'code'}:{})};
+    function select(label, category=null, item=null) {
       [...nav.children].forEach(b=>b.classList.toggle('active',b.textContent===label));
-      const panel=el('div',null,'panel-box resource-guide'); panel.append(resourceBlocks(record.views[views[label]]));
+      const panel=el('div',null,'panel-box resource-guide');
+      if (explorerBlock && label==='Overview') {
+        panel.append(resourceBlocks(record.views.overview.filter(b=>b.kind!=='explorer')),
+          el('h4','What is inside'), explorerOverview(explorerBlock.explorer,(c,i)=>select('Files and contents',c,i)));
+      } else if (explorerBlock && label==='Files and contents') {
+        panel.append(guideExplorer(explorerBlock.explorer, category, item));
+      } else panel.append(resourceBlocks(record.views[views[label]]));
       if (label==='Overview' || label==='How to start' || label==='Files and contents') panel.append(resourceLocationView(record));
       if (label==='Code') {
         const urls=JSON.stringify(record.views.code).match(/https:\/\/github\.com\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+/g) || [];

@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from typing import Literal
+from typing import Annotated, Literal
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agent import Agent
@@ -226,6 +226,8 @@ class Question(BaseModel):
     use_llm: bool = True
     pending_topic: str | None = Field(default=None, max_length=80)
     selection: Selection | None = None
+    # Recent turns ("Q: ... A: ..."), so the model can resolve "that" or "this" in a follow-up.
+    history: list[Annotated[str, Field(max_length=600)]] = Field(default_factory=list, max_length=4)
 
 
 class ComparisonRequest(BaseModel):
@@ -274,7 +276,7 @@ async def chat(question: Question, request: Request):
         use_llm = question.use_llm and bool(agent.cloud and agent.cloud.ready)
         async with request.app.state.chat_limits.slot():
             result = await agent.answer(query, question.previous_dataset_ids, use_llm, question.pending_topic,
-                                        question.selection.model_dump(exclude_none=True) if question.selection else None)
+                                        question.selection.model_dump(exclude_none=True) if question.selection else None, history=question.history)
         if result.get('engine') == 'local_llm':
             result['engine'] = 'hosted_llm'
         if question.use_llm and not use_llm and result.get('intent') != 'registry_scope' and not (result['engine'] == 'catalog' and (
@@ -283,7 +285,7 @@ async def chat(question: Question, request: Request):
             result['warning'] = 'Hosted chat is paused. This answer uses saved documentation; you can also browse datasets.'
         return result
     return await agent.answer(query, question.previous_dataset_ids, question.use_llm, question.pending_topic,
-                              question.selection.model_dump(exclude_none=True) if question.selection else None)
+                              question.selection.model_dump(exclude_none=True) if question.selection else None, history=question.history)
 
 
 @app.post('/api/lookup')

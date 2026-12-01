@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const state = {datasets: [], resources: [], category:'datasets', previous: [], pending: null, selection:null, detail: null, busy: false};
+const state = {datasets: [], resources: [], category:'datasets', previous: [], pending: null, selection:null, detail: null, busy: false, history: []};
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -253,7 +253,26 @@ function renderAnswer(result, box) {
   header.append(el('span', 'Dataset Finder', 'assistant-name'), el('span', `${engineName} · ${result.elapsed_seconds}s`, 'engine-label'));
   box.append(header);
   if (result.warning) box.append(el('p', result.warning, 'answer-warning'));
-  box.append(el('p', result.intro || result.answer, 'answer-intro'));
+  const intro = el('p', null, 'answer-intro'); appendInline(intro, result.intro || result.answer); box.append(intro);
+  if (['resource_model_answer','recommendation'].includes(result.interpretation)) {
+    box.append(el('p', result.documented === 'no'
+      ? 'The README does not answer this directly. Confirm with the dataset contact.'
+      : 'Written by the model from the documentation. Numbers, file names and facts were checked against it.', 'model-note'));
+  }
+  if (result.recommendations?.length) {
+    const list = el('div', null, 'recommendations');
+    result.recommendations.forEach((rec, index) => {
+      const card = el('div', null, 'recommendation');
+      const top = el('div', null, 'recommendation-top');
+      if (result.intent !== 'comparison_model') top.append(el('span', String(index + 1), 'recommendation-rank'));
+      top.append(el('strong', rec.label),
+        smallButton(rec.kind === 'dataset' ? 'View dataset' : 'View resource', () => rec.kind === 'dataset' ? openDataset(rec.id) : openResource(rec.id)));
+      const reason = el('p'); appendInline(reason, rec.reason);
+      const check = el('p', null, 'note'); check.append(el('strong', 'Check: ')); appendInline(check, rec.check);
+      card.append(top, reason, check); list.append(card);
+    });
+    box.append(list);
+  }
   const comparisonDetails=result.comparison_table ? el('div') : box;
   renderResourceResults(result, comparisonDetails);
   if(result.comparison_table){
@@ -275,6 +294,7 @@ function renderAnswer(result, box) {
     box.append(block);
   }
   if (result.actions?.length) {
+    if (result.actions.every(action => action.query)) box.append(el('p', 'Ask next', 'actions-label'));
     const actions = el('div', null, 'suggested-actions');
     for (const action of result.actions) actions.append(smallButton(action.label, () => {
       if (action.view === 'browse') show('browse');
@@ -332,10 +352,12 @@ async function ask(query, comparisonRequest=null) {
   box.scrollIntoView({behavior:'smooth', block:'start'});
   try {
     const result = await api(comparisonRequest?'/api/compare':'/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(comparisonRequest||{query, previous_dataset_ids:state.previous, pending_topic:state.pending, selection:state.selection, use_llm:true})});
+      body:JSON.stringify(comparisonRequest||{query, previous_dataset_ids:state.previous, pending_topic:state.pending, selection:state.selection, use_llm:true, history:state.history})});
     state.previous = result.context_dataset_ids ?? result.datasets.map(s => s.dataset.id);
     state.pending = result.pending_topic || null;
     state.selection = result.selection || null;
+    state.history = [...state.history, `Q: ${query}
+A: ${result.intro || ''}`.slice(0, 590)].slice(-3);
     renderAnswer(result, box); await status();
   } catch(error) { box.replaceChildren(el('p', error.message, 'answer-warning')); }
   finally { state.busy = false; $('#ask-button').disabled = false; $('#ask-button').textContent = 'Search resources →'; }
@@ -545,7 +567,7 @@ $('#question').addEventListener('keydown', event => {if ((event.ctrlKey || event
 document.querySelectorAll('[data-query]').forEach(button => button.addEventListener('click', () => {$('#question').value = button.dataset.query; ask(button.dataset.query);}));
 $('#nav-ask').addEventListener('click', () => show('ask'));
 $('#new-chat').addEventListener('click', () => {
-  state.previous=[];state.pending=null;state.selection=null;$('#conversation').replaceChildren();
+  state.previous=[];state.pending=null;state.selection=null;state.history=[];$('#conversation').replaceChildren();
   $('#initial-catalog').hidden=false;$('#question').value='';show('ask');$('#question').focus();
 });
 $('#nav-browse').addEventListener('click', () => show('browse'));

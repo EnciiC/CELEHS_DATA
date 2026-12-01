@@ -28,6 +28,8 @@ from .exploration import (
 )
 from .compare_resources import comparison_answer
 from .analysis_ideas import is_analysis_idea, research_ideas_answer
+from .guide_qa import dataset_focus, dataset_model_answer, resource_focus, resource_model_answer, wants_model
+from .recommend import comparison_model_answer, recommendation_answer
 from .ms import ms_answer, ms_ids
 from .ibd_workflow import ibd_workflow_answer
 from .hosting import provider
@@ -188,9 +190,26 @@ class Agent:
             chosen[dataset_id] = ids
         return chosen
 
-    async def answer(self, query, previous=None, use_llm=True, pending_topic=None, selection=None):
+    async def answer(self, query, previous=None, use_llm=True, pending_topic=None, selection=None, history=None):
         from .clinical_guides import clinical_guide_answer
+        history = [h[:600] for h in (history or [])][-4:]
+        # A research goal with no named resource: let the model shortlist documented entries.
+        recommended = await recommendation_answer(self, query, use_llm, history)
+        if recommended is not None:
+            return recommended
         guide_result = clinical_guide_answer(self.catalog, query, previous, selection)
+        resource_ids = resource_focus(self.catalog, query, previous, selection)
+        library = self.catalog.library
+        # Reasoning questions and unmatched follow-ups about a resource get a checked model answer;
+        # plain factual lookups keep the faster documented answer.
+        unmatched_guide_followup = (guide_result is None and len(resource_ids) == 1 and 'guide' in library.entries[resource_ids[0]]
+                                    and not library.inventory(query, self.catalog))
+        if resource_ids and use_llm and (wants_model(query) or unmatched_guide_followup):
+            modeled = await resource_model_answer(self, resource_ids, query, guide_result, use_llm, history)
+            if modeled is not None:
+                return modeled
+            if guide_result:
+                guide_result['warning'] = 'The model could not answer this directly. Here is the matching documentation.'
         if guide_result:
             return guide_result
         if is_analysis_idea(query):
@@ -198,7 +217,18 @@ class Agent:
         selected_file = selected_explanation_file(self.catalog, query, selection)
         if selected_file is not None:
             return await self.explain_selected_file(query, selected_file, selection, use_llm)
+        dataset_id = dataset_focus(self.catalog, query, previous, selection) if use_llm and wants_model(query) else None
+        if dataset_id and not resource_ids and not self.documented_answer_exists(query, previous):
+            # A reasoning follow-up about one clinical dataset: answer from its documentation, checked.
+            modeled = await dataset_model_answer(self, dataset_id, query, use_llm, history)
+            if modeled is not None:
+                return modeled
         compared=comparison_answer(self.catalog,query,selection,previous)
+        if compared is not None and compared.get('intent') == 'comparison_clarification':
+            # The documented comparison could not place both targets; let the model compare their descriptions.
+            modeled = await comparison_model_answer(self, query, use_llm, history)
+            if modeled is not None:
+                return modeled
         if compared is not None:
             self.last_result={'engine':'catalog','error':None}
             return compared
@@ -213,6 +243,16 @@ class Agent:
         if result.get('intent') in {'greeting','thanks'}:
             result['selection']=valid_selection(self.catalog,selection) or result['selection']
         return result
+
+    def documented_answer_exists(self, query, previous):
+        """True if a registered README topic, workflow, MS or single-file answer already covers the question."""
+        previous = previous or []
+        return any(answer is not None for answer in (
+            ibd_workflow_answer(self.catalog, query, previous),
+            topic_answer(self.catalog, query, previous),
+            ms_answer(self.catalog, query, previous),
+            single_file_answer(self.catalog, query, previous),
+        ))
 
     async def explain_selected_file(self, query, item, selection, use_llm):
         started = time.monotonic()

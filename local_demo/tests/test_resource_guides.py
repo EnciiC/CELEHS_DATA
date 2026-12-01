@@ -24,7 +24,8 @@ def test_raprod5_exploration_from_overview(client):
     overview = ask(client, 'What MGB RA data do we have?')
     prior = overview['context_dataset_ids']
     assert prior == ['MGB_RAPROD5']
-    assert any(b.get('files') for b in overview['resources'][0]['blocks'])
+    explorer = next(b['explorer'] for b in overview['resources'][0]['blocks'] if b['kind'] == 'explorer')
+    assert [c['label'] for c in explorer['categories']][:3] == ['Labs', 'Codified EHR', 'NLP']
     for question, expected in [
         ('How many patients have each lab test?', 'CRP 43,945'),
         ('How is the relative month defined in MGB RA?', 'Day 31 is month 2'),

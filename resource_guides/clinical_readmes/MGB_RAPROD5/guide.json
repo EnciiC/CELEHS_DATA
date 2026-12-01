@@ -7,34 +7,19 @@
       "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5"
     },
     {
-      "label": "Calendar codes",
+      "label": "Monthly codified and lab files",
       "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/"
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/"
     },
     {
-      "label": "Calendar lab values",
+      "label": "Monthly NLP files",
       "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/"
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/NLP_MONTH_LEVEL/"
     },
     {
-      "label": "Relative-month labs and unit dictionaries",
+      "label": "Metadata and codebooks",
       "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/"
-    },
-    {
-      "label": "Calendar NLP",
-      "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/"
-    },
-    {
-      "label": "Dated CRP",
-      "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROD5_RA_CRP_labs_2025_0729_yh.csv"
-    },
-    {
-      "label": "CRP with relative days",
-      "kind": "data",
-      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROD5_RA_CRP_labs_2025_0729_yh_days.csv"
+      "value": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/METADATA/"
     },
     {
       "label": "aggregation.R",
@@ -69,70 +54,6 @@
       ]
     },
     {
-      "title": "Procedures",
-      "views": [
-        "statistics",
-        "files"
-      ],
-      "match": "procedur",
-      "items": [
-        "Raw procedure files cover 73,473 distinct patients. The 16 processed visit batches and PROCEDURE_MONTHLY.csv each cover 73,210. Find the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/PROCEDURE/."
-      ]
-    },
-    {
-      "title": "Measured lab values",
-      "views": [
-        "files",
-        "columns"
-      ],
-      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b|lab tests?",
-      "items": [
-        "CRP, ESR, CCP and RF have measured values by calendar month and by month since the first RA diagnosis. Relative-month files include the mean, median, minimum, maximum and count. Visit-level lab records include the result and unit."
-      ],
-      "priority": 1
-    },
-    {
-      "title": "Relative months",
-      "views": [
-        "start"
-      ],
-      "match": "relative months?|months? (?:since|from) (?:the )?first|month from firstra|month 1\\b|month zero|time anchor",
-      "items": [
-        "Month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0."
-      ],
-      "priority": 5
-    },
-    {
-      "title": "Monthly codified files",
-      "views": [
-        "columns",
-        "files"
-      ],
-      "match": "codified|monthly columns",
-      "items": [
-        "The four monthly codified CSVs use patient_num, month_from_firstRA, feature_id, counts. Their union contains 74,277 distinct patient IDs. Folder: PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/."
-      ]
-    },
-    {
-      "title": "Monthly NLP",
-      "views": [
-        "files",
-        "columns"
-      ],
-      "match": "\\bnlp\\b|\\bcui",
-      "items": [
-        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients."
-      ]
-    },
-    {
-      "title": "Monthly count definition",
-      "views": [],
-      "match": "count mean|counts mean|count represent|counts represent|deduplicat|distinct days",
-      "items": [
-        "Calendar codified counts are distinct dates per patient and code within each input batch. The largest observed relative-month lab count is 619."
-      ]
-    },
-    {
       "title": "Cohort and dates",
       "views": [
         "statistics"
@@ -144,71 +65,17 @@
       "priority": 0
     },
     {
-      "title": "BRASS linkage",
-      "views": [
-        "files"
-      ],
-      "match": "brass|crosswalk|(?:link|connect|join).*registr|registr.*(?:link|connect|join)",
-      "items": [
-        "The BRASS registry links to the MGB RA EHR through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2."
-      ],
-      "priority": 5
-    },
-    {
-      "title": "KOMAP phenotype",
-      "views": [
-        "files"
-      ],
-      "match": "komap|phenotyp",
-      "items": [
-        "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label."
-      ]
-    },
-    {
-      "title": "Calendar-month code counts",
-      "match": "calendar.*(?:codified|diagnos|procedure|medication|lab count)|(?:codified|diagnos|procedure|medication|lab count).*calendar|aggregation r",
+      "title": "Measured lab values",
       "views": [
         "files",
         "columns"
       ],
+      "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b|lab tests?",
       "items": [
-        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.",
-        "Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join."
-      ]
-    },
-    {
-      "title": "Lab unit dictionaries",
-      "match": "unit ranges|reference range|lab codebook|testid",
-      "views": [
-        "files",
-        "columns"
+        "CRP, ESR, CCP and RF have measured values by calendar month and by month since the first RA diagnosis. Relative-month files include the mean, median, minimum, maximum and count. Visit-level lab records include the result and unit."
       ],
-      "items": [
-        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt and RF_unit_ranges.txt. Columns: feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, TestId, ReferenceRange, units, LAB_NAME."
-      ]
-    },
-    {
-      "title": "Dated CRP extracts",
-      "match": "crp.*(?:extract|dated|root|days|yh)|(?:extract|dated|root).*crp|prod5 ra crp",
-      "views": [
-        "files",
-        "columns"
-      ],
-      "items": [
-        "PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.",
-        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date.value with Sara."
-      ]
-    },
-    {
-      "title": "Calendar-month NLP",
-      "match": "calendar.*(?:nlp|cui)|(?:nlp|cui).*calendar|vara|1089",
-      "views": [
-        "files",
-        "columns"
-      ],
-      "items": [
-        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026."
-      ]
+      "priority": 1,
+      "explorer": "labs"
     },
     {
       "title": "Patients with lab measurements",
@@ -222,16 +89,201 @@
       "priority": 8
     },
     {
-      "title": "Calendar months",
-      "match": "calendar months?.*(?:defined|mean|work|different)|(?:define|explain|what is|how.*define).*calendar month",
-      "items": [
-        "A calendar month runs from the first to the last day of the named month and year. All patients share those boundaries.",
-        "In files organized relative to diagnosis, month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0."
+      "title": "Lab units",
+      "views": [
+        "columns",
+        "limitations"
       ],
-      "priority": 6,
+      "match": "\\bunits?\\b|reference ranges?|normal range",
+      "items": [
+        "Units are recorded in the lab unit dictionaries (CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt, RF_unit_ranges.txt) in the units and ReferenceRange columns. Visit-level LAB files carry value and unit.",
+        "The README does not list the unit values, and the O2 scan did not determine unit conversions or how nonnumeric results were handled. Confirm with the dataset contact before combining values."
+      ],
+      "priority": 3,
+      "explorer": "dictionaries"
+    },
+    {
+      "title": "How months are defined",
       "views": [
         "start"
+      ],
+      "match": "(?:relative months?|months? (?:since|from) (?:the )?first|month from firstra|month 1\\b|month zero|time anchor)|(?:calendar months?.*(?:defined|mean|work|different)|(?:define|explain|what is|how.*define).*calendar month)|calendar (?:and|vs|versus|or) relative|relative (?:and|vs|versus|or) calendar|time (?:axis|index)",
+      "items": [
+        "Most monthly files come in two versions: by month since the first recorded RA diagnosis, and by calendar month.",
+        "Relative month (month_from_firstRA): month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0.",
+        "Calendar month (month, year): runs from the first to the last day of the named month and year. All patients share those boundaries."
+      ],
+      "priority": 6
+    },
+    {
+      "title": "Monthly codified files",
+      "views": [
+        "columns",
+        "files"
+      ],
+      "match": "codified|monthly columns",
+      "items": [
+        "The four monthly codified CSVs use patient_num, month_from_firstRA, feature_id, counts. Their union contains 74,277 distinct patient IDs. Folder: PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/."
+      ],
+      "explorer": "codified"
+    },
+    {
+      "title": "Calendar-month code counts",
+      "match": "calendar.*(?:codified|diagnos|procedure|medication|lab count)|(?:codified|diagnos|procedure|medication|lab count).*calendar|aggregation r",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.",
+        "Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join."
+      ],
+      "explorer": "codified"
+    },
+    {
+      "title": "Patients in the calendar-month code files",
+      "match": "(?:how many patients|patient counts?).*(?:calendar|codified|domain)|(?:calendar|codified|domain).*how many patients",
+      "items": [
+        "Distinct patients by file: Diagnosis 75,717, Lab codes 70,035, Medications 68,251, Procedures 73,210. Patients can appear in several files."
+      ],
+      "priority": 4,
+      "views": [
+        "statistics"
       ]
+    },
+    {
+      "title": "Monthly count definition",
+      "views": [
+        "limitations"
+      ],
+      "match": "count mean|counts mean|count represent|counts represent|deduplicat|distinct days",
+      "items": [
+        "Calendar codified counts are distinct dates per patient and code within each input batch. The largest observed relative-month lab count is 619."
+      ]
+    },
+    {
+      "title": "Observed calendar months",
+      "match": "years? (?:do|does|are|of)|what years?|time (?:span|period)|date (?:range|coverage)|cutoff|through|2026|earliest|latest|first and last|last date|how far back|when.*(?:start|end|cover)",
+      "items": [
+        "Lab codes span January 1987 to August 2023. Procedures span March 1976 to June 2023.",
+        "Medication records span December 1840 to July 2026, with one row in 2026. Diagnosis records start in February 1949 and include 16 future-dated rows, reaching May 5006. These extremes make a single cohort end date misleading."
+      ],
+      "priority": 4,
+      "views": [
+        "statistics",
+        "limitations"
+      ]
+    },
+    {
+      "title": "Procedures",
+      "views": [
+        "statistics",
+        "files"
+      ],
+      "match": "procedur",
+      "items": [
+        "Raw procedure files cover 73,473 distinct patients. The 16 processed visit batches and PROCEDURE_MONTHLY.csv each cover 73,210. Find the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/PROCEDURE/."
+      ]
+    },
+    {
+      "title": "Monthly NLP",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "match": "\\bnlp\\b|\\bcui",
+      "items": [
+        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients."
+      ],
+      "explorer": "nlp"
+    },
+    {
+      "title": "Calendar-month NLP",
+      "match": "calendar.*(?:nlp|cui)|(?:nlp|cui).*calendar|vara|1089",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026."
+      ],
+      "explorer": "nlp"
+    },
+    {
+      "title": "Codebooks and dictionaries",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "match": "codebooks?|dictionar|lookup|look up|code descriptions?|ontolog|what (?:do|does) (?:the )?codes? mean",
+      "items": [
+        "METADATA/CODEBOOKS/CODIFIED_CODEBOOK/ maps raw EHR codes to group codes, with descriptions and rollup flags. Columns: feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup.",
+        "METADATA/CODEBOOKS/NLP_CODEBOOK/ describes NLP concepts. Columns: CUI, STR, is_in_phy, is_in_sjc, is_in_tjc, is_in_ONCE.",
+        "Each lab has a unit dictionary in MAIN_LABS, for example CRP_unit_ranges.txt. The calendar NLP folder includes RA_dict_ran_on_VARA_1089CUIs.txt."
+      ],
+      "priority": 3,
+      "explorer": "dictionaries"
+    },
+    {
+      "title": "Lab unit dictionaries",
+      "match": "unit ranges|reference range|lab codebook|testid",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt and RF_unit_ranges.txt. Columns: feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, TestId, ReferenceRange, units, LAB_NAME."
+      ],
+      "explorer": "dictionaries"
+    },
+    {
+      "title": "CRP file versions",
+      "views": [
+        "files",
+        "limitations"
+      ],
+      "match": "standardi[sz]ed|crp (?:files|versions)|which crp|(?:crp csv|crp file).*(?:standard|dated|extract)",
+      "items": [
+        "There are four CRP sources: CRP.csv and STANDARDIZED_CRP.csv (by month since first RA diagnosis), monthly-crp.csv (by calendar month) and the dated extracts PROD5_RA_CRP_labs_2025_0729_yh.csv and PROD5_RA_CRP_labs_2025_0729_yh_days.csv.",
+        "CRP.csv and STANDARDIZED_CRP.csv have the same columns, and each has 355,212 rows and 43,945 patients. The README does not document how they differ or how the standardized values were produced. This is an open question for the curator."
+      ],
+      "priority": 4,
+      "explorer": "labs"
+    },
+    {
+      "title": "Dated CRP extracts",
+      "match": "crp.*(?:extract|dated|root|days|yh)|(?:extract|dated|root).*crp|prod5 ra crp",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "items": [
+        "PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.",
+        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date."
+      ]
+    },
+    {
+      "title": "KOMAP phenotype",
+      "views": [
+        "files"
+      ],
+      "match": "komap|phenotyp",
+      "items": [
+        "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv contains 74,282 rows. Of these, 200 have a populated prod5_label."
+      ],
+      "explorer": "cohort"
+    },
+    {
+      "title": "BRASS linkage",
+      "views": [
+        "files"
+      ],
+      "match": "brass|crosswalk|(?:link|connect|join).*registr|registr.*(?:link|connect|join)",
+      "items": [
+        "The BRASS registry links to the MGB RA EHR through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2."
+      ],
+      "priority": 5,
+      "explorer": "cohort"
     },
     {
       "title": "Monthly aggregation scripts",
@@ -244,29 +296,6 @@
       "priority": 9,
       "views": [
         "code"
-      ]
-    },
-    {
-      "title": "Observed calendar months",
-      "match": "years? (?:do|does|are|of)|what years?|time (?:span|period)|date (?:range|coverage)|cutoff|through|2026|earliest|latest|first and last|last date|how far back|when.*(?:start|end|cover)",
-      "items": [
-        "Lab codes span January 1987 to August 2023. Procedures span March 1976 to June 2023.",
-        "Medication records span December 1840 to July 2026, with one row in 2026. Diagnosis records start in February 1949 and include 16 future-dated rows, reaching May 5006. These extremes make a single cohort end date misleading."
-      ],
-      "priority": 4,
-      "views": [
-        "statistics"
-      ]
-    },
-    {
-      "title": "Patients in the calendar-month code files",
-      "match": "(?:how many patients|patient counts?).*(?:calendar|codified|domain)|(?:calendar|codified|domain).*how many patients",
-      "items": [
-        "Distinct patients by file: Diagnosis 75,717, Lab codes 70,035, Medications 68,251, Procedures 73,210. Patients can appear in several files."
-      ],
-      "priority": 4,
-      "views": [
-        "statistics"
       ]
     }
   ],
@@ -332,7 +361,25 @@
     "esr": "`esr` — Reported monthly ESR value.",
     "rf": "`rf` — Reported monthly RF value.",
     "dated_crp": "`crp` — CRP result on the recorded date, with its unit in the units column.",
-    "code_count": "`count` — Distinct dates with this code for the patient in this calendar month within the input batch."
+    "code_count": "`count` — Distinct dates with this code for the patient in this calendar month within the input batch.",
+    "CUI": "`CUI` — UMLS concept identifier.",
+    "STR": "`STR` — Listed in the codebook header; meaning not documented.",
+    "is_in_flags": "`is_in_phy`, `is_in_sjc`, `is_in_tjc`, `is_in_ONCE` — Indicator columns listed in the header; meanings not documented.",
+    "Patient_Num": "`Patient_Num` — RAPROD5 patient ID.",
+    "BIRTH_DATE": "`BIRTH_DATE` — Birth date.",
+    "DEATH_DATE": "`DEATH_DATE` — Death date.",
+    "SEX_CD": "`SEX_CD` — Sex code.",
+    "LANGUAGE_CD": "`LANGUAGE_CD` — Language code.",
+    "RACE_CD": "`RACE_CD` — Race code.",
+    "PATIENT_NUM": "`PATIENT_NUM` — RAPROD5 patient ID.",
+    "First_RA_DT": "`First_RA_DT` — Date of the first RA diagnosis code recorded for the patient.",
+    "CONCEPT_CD_first": "`CONCEPT_CD` — Code attached to the first RA diagnosis record; exact meaning to be confirmed.",
+    "prod5_dis_score_icd_nlp": "`prod5_dis_score_icd_nlp` — Listed in the header; definition not documented.",
+    "prod5_label": "`prod5_label` — Populated in 200 of 74,282 rows; definition not documented.",
+    "prod5_komap_ra": "`prod5_komap_ra` — Listed in the header; definition not documented.",
+    "raw_counts_note": "`counts` — Recorded occurrences per patient, feature and relative month.",
+    "value_unit": "`value`, `unit` — Lab result and its unit (LAB folder only).",
+    "concept_cd_raw": "`concept_cd` — Original EHR code."
   },
   "file_columns": {
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-ccp.csv": [
@@ -562,6 +609,517 @@
       "LAB_NAME",
       "new.value",
       "date"
+    ],
+    "METADATA/CODEBOOKS/CODIFIED_CODEBOOK/": [
+      "feature_type",
+      "feature_id",
+      "feature_desc",
+      "concept_ontology",
+      "concept_code",
+      "concept_desc",
+      "concept_code_new",
+      "rollsup"
+    ],
+    "METADATA/CODEBOOKS/NLP_CODEBOOK/": [
+      "CUI",
+      "STR",
+      "is_in_flags"
+    ],
+    "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv": [
+      "Prod5_Patient_num",
+      "prod5_dis_score_icd_nlp",
+      "prod5_label",
+      "prod5_komap_ra"
+    ],
+    "METADATA/PROD5_Demographics.xlsx": [
+      "Patient_Num",
+      "BIRTH_DATE",
+      "DEATH_DATE",
+      "SEX_CD",
+      "LANGUAGE_CD",
+      "RACE_CD"
+    ],
+    "METADATA/PROD5_Demographics_updatedRace.xlsx": [],
+    "METADATA/RAPROD5_1stRADate.csv": [
+      "PATIENT_NUM",
+      "First_RA_DT",
+      "CONCEPT_CD_first"
+    ],
+    "RAW/CODIFIED_VISIT_LEVEL/": [
+      "patient_num",
+      "concept_cd_raw",
+      "days_from_firstRA",
+      "month_from_firstRA",
+      "value_unit"
+    ],
+    "PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/": [
+      "patient_num",
+      "days_from_firstRA",
+      "month_from_firstRA",
+      "feature_id",
+      "rollsup",
+      "value_unit"
+    ],
+    "PROCESSED/VISIT/NLP_VISIT_LEVEL/ROLLED/": [],
+    "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/UNROLLED/monthly_counts_output/": [
+      "patient_num",
+      "cuis",
+      "month_from_firstRA",
+      "count"
+    ],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/aggregation.R": [],
+    "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_value_aggregation.R": [],
+    "SCRIPTS/WORK/monthly.py": [],
+    "SCRIPTS/WORK/nlp_monthly.py": [],
+    "SCRIPTS/WORK/extract_BRASS_NLP.py": [],
+    "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv": []
+  },
+  "explorer": {
+    "intro": "Most monthly files come in two versions: by month since the first RA diagnosis and by calendar month. Choose a category, then an item.",
+    "categories": [
+      {
+        "id": "labs",
+        "label": "Labs",
+        "summary": "Measured values for four RA lab tests. A patient can have more than one test.",
+        "facts": [
+          "Across the four calendar-month lab files there are 58,386 distinct patient IDs."
+        ],
+        "items": [
+          {
+            "id": "crp",
+            "label": "CRP",
+            "subtitle": "C-reactive protein",
+            "facts": [
+              "43,945 patients have CRP results in the relative-month file.",
+              "CRP.csv and STANDARDIZED_CRP.csv each have 355,212 rows and 43,945 patients. How they differ is not documented yet."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-crp.csv",
+                "role": "By calendar month"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/STANDARDIZED_CRP.csv",
+                "role": "Standardized version, by month since first RA diagnosis"
+              },
+              {
+                "path": "PROD5_RA_CRP_labs_2025_0729_yh.csv",
+                "role": "Dated results"
+              },
+              {
+                "path": "PROD5_RA_CRP_labs_2025_0729_yh_days.csv",
+                "role": "Dated results with days from first RA diagnosis"
+              }
+            ],
+            "dictionary": {
+              "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP_unit_ranges.txt",
+              "role": "Units and reference ranges"
+            }
+          },
+          {
+            "id": "esr",
+            "label": "ESR",
+            "subtitle": "Erythrocyte sedimentation rate",
+            "facts": [
+              "50,354 patients have ESR results in the relative-month file."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-esr.csv",
+                "role": "By calendar month"
+              }
+            ],
+            "dictionary": {
+              "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR_unit_ranges.txt",
+              "role": "Units and reference ranges"
+            }
+          },
+          {
+            "id": "ccp",
+            "label": "CCP",
+            "subtitle": "Anti-CCP antibody",
+            "facts": [
+              "22,842 patients have CCP results in the relative-month file."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-ccp.csv",
+                "role": "By calendar month"
+              }
+            ],
+            "dictionary": {
+              "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP_unit_ranges.txt",
+              "role": "Units and reference ranges"
+            }
+          },
+          {
+            "id": "rf",
+            "label": "RF",
+            "subtitle": "Rheumatoid factor",
+            "facts": [
+              "37,077 patients have RF results in the relative-month file."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-rf.csv",
+                "role": "By calendar month"
+              }
+            ],
+            "dictionary": {
+              "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF_unit_ranges.txt",
+              "role": "Units and reference ranges"
+            }
+          }
+        ]
+      },
+      {
+        "id": "codified",
+        "label": "Codified EHR",
+        "summary": "Monthly counts of diagnosis, lab, medication and procedure codes.",
+        "facts": [
+          "The four relative-month CSVs together contain 74,277 distinct patient IDs and 124,383,154 rows.",
+          "Calendar-month counts are distinct dates per patient and code within each input batch."
+        ],
+        "items": [
+          {
+            "id": "diagnosis",
+            "label": "Diagnosis",
+            "facts": [
+              "74,250 patients in the relative-month file; 75,717 in the calendar-month file.",
+              "Calendar months run from 1949-02 to 5006-05, including 16 future-dated rows."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/DIAGNOSIS_MONTHLY.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/diagnosis_monthly.RData",
+                "role": "By calendar month"
+              }
+            ]
+          },
+          {
+            "id": "lab_codes",
+            "label": "Lab codes",
+            "facts": [
+              "70,035 patients in each version. Calendar months run from 1987-01 to 2023-08.",
+              "These are lab code counts. Measured lab values are under Labs."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/LAB_MONTHLY.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_monthly.RData",
+                "role": "By calendar month"
+              }
+            ]
+          },
+          {
+            "id": "medications",
+            "label": "Medications",
+            "facts": [
+              "68,251 patients in each version. Calendar months run from 1840-12 to 2026-07, with one row in 2026."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MEDICATION_MONTHLY.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/med_monthly.RData",
+                "role": "By calendar month"
+              }
+            ]
+          },
+          {
+            "id": "procedures",
+            "label": "Procedures",
+            "facts": [
+              "73,210 patients in each version. Calendar months run from 1976-03 to 2023-06."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/PROCEDURE_MONTHLY.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/proc_monthly.RData",
+                "role": "By calendar month"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nlp",
+        "label": "NLP",
+        "summary": "Monthly counts of UMLS concepts (CUIs) found in clinical notes.",
+        "items": [
+          {
+            "id": "nlp_monthly",
+            "label": "Monthly NLP concepts",
+            "facts": [
+              "NLP_MONTHLY.csv has 306,980,773 rows and 72,500 patients.",
+              "The calendar-month archive was reported as updated on January 17, 2026."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/NLP_MONTHLY.csv",
+                "role": "By month since first RA diagnosis"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/NLP_monthly.RData",
+                "role": "By calendar month"
+              }
+            ]
+          },
+          {
+            "id": "nlp_unrolled",
+            "label": "Unrolled NLP batches",
+            "facts": [
+              "16 batches covering 72,506 patients. The count column is singular: count."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/UNROLLED/monthly_counts_output/",
+                "role": "Folder of 16 batches"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "visit",
+        "label": "Visit-level records",
+        "summary": "Day-level records before monthly aggregation.",
+        "items": [
+          {
+            "id": "raw_visit",
+            "label": "Raw EHR codes",
+            "facts": [
+              "16 CSV batches per domain: DIAGNOSIS, LAB, MEDICATION and PROCEDURE."
+            ],
+            "files": [
+              {
+                "path": "RAW/CODIFIED_VISIT_LEVEL/",
+                "role": "Folder with one subfolder per domain"
+              }
+            ]
+          },
+          {
+            "id": "processed_visit",
+            "label": "Grouped EHR codes",
+            "facts": [
+              "Raw codes rolled up to group codes, in the same four domain folders."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/",
+                "role": "Folder with one subfolder per domain"
+              }
+            ]
+          },
+          {
+            "id": "visit_nlp",
+            "label": "NLP concepts by visit",
+            "files": [
+              {
+                "path": "PROCESSED/VISIT/NLP_VISIT_LEVEL/ROLLED/",
+                "role": "Folder"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dictionaries",
+        "label": "Codebooks & dictionaries",
+        "summary": "Look-up files that explain codes, concepts and lab units.",
+        "items": [
+          {
+            "id": "codified_codebook",
+            "label": "Codified codebook",
+            "facts": [
+              "Four domain-specific text files mapping raw codes to group codes, with descriptions and rollup flags."
+            ],
+            "files": [
+              {
+                "path": "METADATA/CODEBOOKS/CODIFIED_CODEBOOK/",
+                "role": "Folder"
+              }
+            ]
+          },
+          {
+            "id": "nlp_codebook",
+            "label": "NLP codebook",
+            "files": [
+              {
+                "path": "METADATA/CODEBOOKS/NLP_CODEBOOK/",
+                "role": "Folder"
+              }
+            ]
+          },
+          {
+            "id": "lab_units",
+            "label": "Lab unit dictionaries",
+            "facts": [
+              "One file per lab with units, ReferenceRange and TestId."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP_unit_ranges.txt",
+                "role": "CCP"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP_unit_ranges.txt",
+                "role": "CRP"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR_unit_ranges.txt",
+                "role": "ESR"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF_unit_ranges.txt",
+                "role": "RF"
+              }
+            ]
+          },
+          {
+            "id": "vara_dictionary",
+            "label": "NLP dictionary (1,089 CUIs)",
+            "facts": [
+              "Supplied alongside the calendar-month NLP archive."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/RA_dict_ran_on_VARA_1089CUIs.txt",
+                "role": "Dictionary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cohort",
+        "label": "Cohort & linkage",
+        "summary": "Patient-level metadata, phenotype labels and the BRASS registry link.",
+        "items": [
+          {
+            "id": "demographics",
+            "label": "Demographics",
+            "files": [
+              {
+                "path": "METADATA/PROD5_Demographics.xlsx",
+                "role": "Original workbook"
+              },
+              {
+                "path": "METADATA/PROD5_Demographics_updatedRace.xlsx",
+                "role": "Updated race workbook"
+              }
+            ]
+          },
+          {
+            "id": "first_ra",
+            "label": "First RA diagnosis date",
+            "facts": [
+              "Described in the source README but absent from the November O2 inventory. Confirm its location before joining."
+            ],
+            "files": [
+              {
+                "path": "METADATA/RAPROD5_1stRADate.csv",
+                "role": "Time anchor"
+              }
+            ]
+          },
+          {
+            "id": "komap",
+            "label": "KOMAP phenotype",
+            "facts": [
+              "74,282 rows. 200 have a populated prod5_label."
+            ],
+            "files": [
+              {
+                "path": "METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv",
+                "role": "Phenotype scores"
+              }
+            ]
+          },
+          {
+            "id": "brass",
+            "label": "BRASS registry link",
+            "facts": [
+              "BRASS links to RAPROD5 through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2. The exact join tables and keys are still to be confirmed."
+            ],
+            "files": [
+              {
+                "path": "SCRIPTS/WORK/extract_BRASS_NLP.py",
+                "role": "Script"
+              },
+              {
+                "path": "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv",
+                "role": "Linked NLP output"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scripts",
+        "label": "Scripts",
+        "summary": "Code that produced the monthly files.",
+        "items": [
+          {
+            "id": "calendar_scripts",
+            "label": "Calendar-month scripts",
+            "facts": [
+              "Written by Sara M Sweet. aggregation.R counts distinct dates per patient, code and calendar month within each input batch."
+            ],
+            "files": [
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/aggregation.R",
+                "role": "Code counts"
+              },
+              {
+                "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_value_aggregation.R",
+                "role": "Lab values"
+              }
+            ]
+          },
+          {
+            "id": "relative_scripts",
+            "label": "Relative-month scripts",
+            "files": [
+              {
+                "path": "SCRIPTS/WORK/monthly.py",
+                "role": "Codified"
+              },
+              {
+                "path": "SCRIPTS/WORK/nlp_monthly.py",
+                "role": "NLP"
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }
