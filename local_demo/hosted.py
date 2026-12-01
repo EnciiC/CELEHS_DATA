@@ -115,7 +115,9 @@ def coerce(value, schema):
         return items[:schema['maxItems']] if 'maxItems' in schema else items
     if kind == 'string' and isinstance(value, str):
         if 'enum' in schema and value not in schema['enum']:
-            match = [e for e in schema['enum'] if _key(e) == _key(value)]
+            # A near-miss spelling, or a full path where the enum holds the file name.
+            match = ([e for e in schema['enum'] if _key(e) == _key(value)] or
+                     [e for e in schema['enum'] if '.' in e and value.replace('\\', '/').endswith('/' + e)])
             value = match[0] if match else value
         return value[:schema['maxLength']] if 'maxLength' in schema else value
     return value

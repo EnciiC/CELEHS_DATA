@@ -312,14 +312,14 @@ async def ask_model(agent, subject, docs, query, history, focus_ids, file_keys=(
                'documentation': [{'title': t, 'text': body} for t, body in docs]}
     if ideas_mode:
         schema = {'type': 'object', 'properties': {
-            'answer': {'type': 'string', 'minLength': 1, 'maxLength': 300},
+            'answer': {'type': 'string', 'maxLength': 300},
             'ideas': {'type': 'array', 'minItems': 1, 'maxItems': 2, 'items': {'type': 'object', 'properties': {
                 'question': {'type': 'string', 'minLength': 1, 'maxLength': 280},
                 'approach': {'type': 'string', 'minLength': 1, 'maxLength': 480},
                 'check': {'type': 'string', 'minLength': 1, 'maxLength': 360},
                 'files': {'type': 'array', 'minItems': 1, 'maxItems': 4, 'items': {'type': 'string', 'enum': keys}}},
                 'required': ['question', 'approach', 'check', 'files'], 'additionalProperties': False}}},
-            'required': ['answer', 'ideas'], 'additionalProperties': False}
+            'required': ['ideas'], 'additionalProperties': False}  # the intro is fixed text; answer is optional
         system = IDEAS_SYSTEM
     else:
         schema = {'type': 'object', 'properties': {
@@ -342,8 +342,8 @@ async def ask_model(agent, subject, docs, query, history, focus_ids, file_keys=(
             if not isinstance(result['sentences'], list) or not result['sentences']:
                 raise ValueError('Empty answer')
             result['answer'] = ' '.join(row['text'].strip() for row in result['sentences'])
-        result['answer'] = whole_sentences(result['answer'])
-        texts = [result['answer']]
+        result['answer'] = whole_sentences(result.get('answer', ''))
+        texts = [result['answer']] if result['answer'] else []
         if ideas_mode:
             if not isinstance(result['ideas'], list) or not result['ideas']:
                 raise ValueError('No ideas')
@@ -359,7 +359,7 @@ async def ask_model(agent, subject, docs, query, history, focus_ids, file_keys=(
                 raise ValueError('Ungrounded ' + reason)
             if other_resource_named(agent.catalog, t, focus_ids):
                 raise ValueError('Names another resource')
-        if not result['answer']:
+        if not ideas_mode and not result['answer']:
             raise ValueError('Empty answer')
         if not ideas_mode:
             result['answer'] = supported_sentences(result['sentences'], docs)

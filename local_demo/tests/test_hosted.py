@@ -217,3 +217,9 @@ def test_prompted_json_is_fitted_to_the_schema():
                     'follow_ups': ['first question', 'second'], 'extra': 1}, schema)
     assert value == {'answer': 'A long ans', 'evidence': ['Labs › CRP', 'Lab units'], 'follow_ups': ['first']}
     assert coerce({'answer': 'x'}, schema)['evidence'] == []
+
+
+def test_prompted_json_maps_full_paths_to_file_keys():
+    from local_demo.hosted import coerce
+    schema = {'type': 'array', 'items': {'type': 'string', 'enum': ['CRP.csv', 'MEDICATION_MONTHLY.csv']}}
+    assert coerce(['PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv', 'ESR.csv'], schema) == ['CRP.csv']
