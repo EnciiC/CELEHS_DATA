@@ -185,7 +185,7 @@ def test_prompted_json_skips_schema_decoding_but_still_validates(cloud_env, monk
     """Long answers ask for JSON in the prompt (schema decoding was ~10x slower) and are validated afterwards."""
     replies = iter([
         {'success': True, 'result': {'response': 'Here is the JSON:\n{"ids": ["IBD"]}'}},
-        {'success': True, 'result': {'response': '{"ids": ["MS"]}'}},
+        {'success': True, 'result': {'response': '{"ids": "IBD"}'}},  # wrong type: cannot be fitted
     ])
     calls = []
 
@@ -205,3 +205,15 @@ def test_parse_result_extracts_object_only_when_asked():
     assert parse_result(lead_in, extract_object=True) == {'ids': ['IBD']}
     with pytest.raises(json.JSONDecodeError):
         parse_result(lead_in)
+
+
+def test_prompted_json_is_fitted_to_the_schema():
+    from local_demo.hosted import coerce
+    schema = {'type': 'object', 'additionalProperties': False, 'required': ['answer', 'evidence', 'follow_ups'],
+              'properties': {'answer': {'type': 'string', 'maxLength': 10},
+                             'evidence': {'type': 'array', 'maxItems': 2, 'items': {'type': 'string', 'enum': ['Labs › CRP', 'Lab units']}},
+                             'follow_ups': {'type': 'array', 'maxItems': 1, 'items': {'type': 'string', 'maxLength': 5}}}}
+    value = coerce({'answer': 'A long answer here', 'evidence': ['Labs > CRP', 'Invented title', 'Lab units'],
+                    'follow_ups': ['first question', 'second'], 'extra': 1}, schema)
+    assert value == {'answer': 'A long ans', 'evidence': ['Labs › CRP', 'Lab units'], 'follow_ups': ['first']}
+    assert coerce({'answer': 'x'}, schema)['evidence'] == []

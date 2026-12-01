@@ -68,6 +68,8 @@ class CloudflareModel:
             stage = 'assistant_output'
             value = parse_result(result, allow_json_code_block=json_object or prompted_json, extract_object=prompted_json)
             stage = 'schema_validation'
+            if prompted_json:
+                value = coerce(value, schema)
             Draft202012Validator(schema).validate(value)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError, ValidationError) as error:
             self.last_success = False
@@ -87,6 +89,36 @@ class CloudflareModel:
         self.last_success = True
         self.last_failure = None
         return value
+
+
+def _key(text):
+    return re.sub(r'[^a-z0-9]+', ' ', str(text).lower()).strip()
+
+
+def coerce(value, schema):
+    """Fit prompted (unconstrained) JSON to its schema: trim strings and lists to their limits, drop unknown keys,
+    map near-miss enum values (e.g. "Labs > CRP" for "Labs › CRP") and drop list items that still do not match.
+    Anything that still does not fit is left for schema validation to reject."""
+    kind = schema.get('type')
+    if kind == 'object' and isinstance(value, dict):
+        props = schema.get('properties', {})
+        out = {k: coerce(v, props[k]) for k, v in value.items() if k in props or schema.get('additionalProperties', True)}
+        for key in schema.get('required', []):
+            if key not in out and props.get(key, {}).get('type') == 'array':
+                out[key] = []
+        return out
+    if kind == 'array' and isinstance(value, list):
+        item_schema = schema.get('items', {})
+        items = [coerce(v, item_schema) for v in value]
+        if 'enum' in item_schema:
+            items = [v for v in items if v in item_schema['enum']]
+        return items[:schema['maxItems']] if 'maxItems' in schema else items
+    if kind == 'string' and isinstance(value, str):
+        if 'enum' in schema and value not in schema['enum']:
+            match = [e for e in schema['enum'] if _key(e) == _key(value)]
+            value = match[0] if match else value
+        return value[:schema['maxLength']] if 'maxLength' in schema else value
+    return value
 
 
 def parse_result(result, *, allow_json_code_block=False, extract_object=False):
