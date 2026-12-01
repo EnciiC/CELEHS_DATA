@@ -76,7 +76,7 @@ async def recommendation_answer(agent, query, use_llm, history=None):
         'required': ['answer', 'picks', 'clarify'], 'additionalProperties': False}
     context = {'question': query, 'earlier_turns': list(history or []), 'entries': [{k: o[k] for k in ('id', 'label', 'description')} for o in options]}
     try:
-        async with asyncio.timeout(75):
+        async with asyncio.timeout(85):
             result = await agent.structured(RECOMMEND_SYSTEM, context, schema)
         result = clean(result)
         picks = result['picks']
@@ -165,7 +165,7 @@ async def comparison_model_answer(agent, query, use_llm, history=None):
     context = {'question': query, 'earlier_turns': list(history or []),
                'entries': [{k: o[k] for k in ('id', 'label', 'description')} for o in by_id.values()]}
     try:
-        async with asyncio.timeout(75):
+        async with asyncio.timeout(85):
             result = await agent.structured(COMPARE_SYSTEM, context, schema)
         result = clean(result)
         picks = list({p['id']: p for p in result['picks'] if p['id'] in by_id}.values())

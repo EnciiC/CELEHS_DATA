@@ -325,7 +325,7 @@ async def ask_model(agent, subject, docs, query, history, focus_ids, file_keys=(
         system = QA_SYSTEM
     asked = query + ' ' + ' '.join(history or [])
     try:
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(85):
             result = await agent.structured(system, context, schema)
         result = clean(result)
         if not ideas_mode:
