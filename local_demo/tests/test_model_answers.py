@@ -159,12 +159,11 @@ def test_recommendation_questions(query, expected):
     assert is_recommendation(query) is expected
 
 
-def fake_model(answer, verify=None, evidence=None, follow_ups=None):
+def fake_model(rows, evidence=None, follow_ups=None):
+    """rows: list of (text, kind, quote) sentences, as the model returns them."""
     async def structured(system, context, schema, **kw):
-        if 'answer_sentences' in context:
-            rows = verify or [{'number': s['number'], 'kind': 'advice', 'quote': ''} for s in context['answer_sentences']]
-            return {'sentences': rows}
-        return {'answer': answer, 'documented': 'yes', 'evidence': evidence or ['CRP file versions'],
+        return {'sentences': [{'text': t, 'kind': k, 'quote': q} for t, k, q in rows], 'documented': 'yes',
+                'evidence': evidence or ['CRP file versions'],
                 'follow_ups': follow_ups or ['Which units does CRP.csv use?']}
     return structured
 
@@ -175,7 +174,9 @@ def ask_agent(agent, query, previous=None, selection=None, history=None):
 
 def test_reasoning_followup_gets_checked_model_answer():
     agent = Agent(Catalog())
-    agent.structured = fake_model('CRP.csv and STANDARDIZED_CRP.csv have the same columns. How they differ is not documented.')
+    agent.structured = fake_model([
+        ('CRP.csv and STANDARDIZED_CRP.csv have the same columns.', 'fact', 'CRP.csv and STANDARDIZED_CRP.csv have the same columns'),
+        ('How they differ is not documented.', 'caveat', '')])
     result = ask_agent(agent, 'What is the difference between CRP.csv and STANDARDIZED_CRP.csv?', ['MGB_RAPROD5'],
                        {'kind': 'resource', 'id': 'MGB_RAPROD5'})
     assert result['interpretation'] == 'resource_model_answer' and result['engine'] == 'local_llm'
@@ -188,7 +189,7 @@ def test_reasoning_followup_gets_checked_model_answer():
 
 def test_invented_numbers_fall_back_to_documentation():
     agent = Agent(Catalog())
-    agent.structured = fake_model('CRP was measured in 61,000 patients.')
+    agent.structured = fake_model([('CRP was measured in 61,000 patients.', 'fact', '')])
     result = ask_agent(agent, 'Why are there both calendar month and relative month files?', ['MGB_RAPROD5'],
                        {'kind': 'resource', 'id': 'MGB_RAPROD5'})
     assert result['engine'] == 'catalog' and 'could not answer this directly' in result['warning']
@@ -197,24 +198,31 @@ def test_invented_numbers_fall_back_to_documentation():
 
 def test_unsupported_fact_sentences_are_removed():
     agent = Agent(Catalog())
-    answer = ('Yes, RAPROD5 has CRP values by month since first RA diagnosis. '
-              'DMARD prescriptions are recorded in the medication domain. '
-              'Confirm the join keys with the contact.')
-    verify = [{'number': 1, 'kind': 'fact', 'quote': 'CRP, ESR, CCP and RF have measured values'},
-              {'number': 2, 'kind': 'fact', 'quote': 'DMARD prescriptions are recorded'},
-              {'number': 3, 'kind': 'caveat', 'quote': ''}]
-    agent.structured = fake_model(answer, verify)
+    agent.structured = fake_model([
+        ('Yes, RAPROD5 has CRP values by month since first RA diagnosis.', 'fact', 'CRP, ESR, CCP and RF have measured values'),
+        ('DMARD prescriptions are recorded in the medication domain.', 'fact', 'DMARD prescriptions are recorded'),
+        ('Confirm the join keys with the contact.', 'caveat', '')])
     result = ask_agent(agent, 'Can I do that with RAPROD5?', ['MGB_RAPROD5'], {'kind': 'resource', 'id': 'MGB_RAPROD5'},
                        ['Q: I want to study early CRP and later DMARD use. A: MGB RA (RAPROD5)'])
+    assert result['interpretation'] == 'resource_model_answer'
     assert 'DMARD prescriptions' not in result['intro']
     assert result['intro'].startswith('Yes, RAPROD5 has CRP values')
 
 
+def test_documented_terms_count_as_support_without_a_quote():
+    agent = Agent(Catalog())
+    agent.structured = fake_model([
+        ('Start with CRP.csv, which has mean, median, min, max and count by month_from_firstRA.', 'fact', 'not a real quote'),
+        ('Plot the monthly means to see trends.', 'advice', '')])
+    result = ask_agent(agent, 'Which file should I start with for CRP over time?', ['MGB_RAPROD5'],
+                       {'kind': 'resource', 'id': 'MGB_RAPROD5'})
+    assert result['interpretation'] == 'resource_model_answer' and result['intro'].startswith('Start with CRP.csv')
+
+
 def test_unsupported_lead_sentence_rejects_the_answer():
     agent = Agent(Catalog())
-    verify = [{'number': 1, 'kind': 'fact', 'quote': 'not in the documentation at all'},
-              {'number': 2, 'kind': 'advice', 'quote': ''}]
-    agent.structured = fake_model('The lab files include troponin results. Plot them by month.', verify)
+    agent.structured = fake_model([('The lab files include troponin results.', 'fact', 'not in the documentation at all'),
+                                   ('Plot them by month.', 'advice', '')])
     result = ask_agent(agent, 'Why are there both calendar month and relative month files?', ['MGB_RAPROD5'],
                        {'kind': 'resource', 'id': 'MGB_RAPROD5'})
     assert result['engine'] == 'catalog'
@@ -287,10 +295,9 @@ def test_dataset_reasoning_followup_uses_dataset_documentation():
     seen = {}
 
     async def structured(system, context, schema, **kw):
-        if 'answer_sentences' in context:
-            return {'sentences': [{'number': s['number'], 'kind': 'advice', 'quote': ''} for s in context['answer_sentences']]}
         seen['titles'] = [d['title'] for d in context['documentation']]
-        return {'answer': 'Monthly summaries make lab values align with the other monthly files.',
+        return {'sentences': [{'text': 'Monthly summaries make lab values align with the other monthly files.',
+                               'kind': 'advice', 'quote': ''}],
                 'documented': 'partly', 'evidence': [seen['titles'][0]], 'follow_ups': []}
     agent.structured = structured
     result = ask_agent(agent, 'Why would the lab values be summarized by month?', ['IBD'], {'kind': 'dataset', 'id': 'IBD'})

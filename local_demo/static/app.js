@@ -348,6 +348,7 @@ async function ask(query, comparisonRequest=null) {
   $('#initial-catalog').hidden = true;
   const user = el('div', null, 'user-message'); user.append(el('p', query));
   const box = el('article', null, 'agent-message'); box.append(el('p', 'Finding the relevant dataset information…', 'thinking'));
+  const slow = setTimeout(() => { const t = box.querySelector('.thinking'); if (t) t.textContent = 'The model is writing an answer and checking it against the documentation. This can take up to a minute…'; }, 6000);
   $('#conversation').append(user, box);
   box.scrollIntoView({behavior:'smooth', block:'start'});
   try {
@@ -360,7 +361,7 @@ async function ask(query, comparisonRequest=null) {
 A: ${result.intro || ''}`.slice(0, 590)].slice(-3);
     renderAnswer(result, box); await status();
   } catch(error) { box.replaceChildren(el('p', error.message, 'answer-warning')); }
-  finally { state.busy = false; $('#ask-button').disabled = false; $('#ask-button').textContent = 'Search resources →'; }
+  finally { clearTimeout(slow); state.busy = false; $('#ask-button').disabled = false; $('#ask-button').textContent = 'Search resources →'; }
 }
 function filesAndColumnsPanel(record) {
   const panel = el('div'), picker = el('div', null, 'file-picker'), area = el('div');
