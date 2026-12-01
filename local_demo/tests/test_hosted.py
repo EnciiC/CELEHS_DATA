@@ -179,3 +179,29 @@ def test_hosted_app_browsing_paused_chat_and_security(cloud_env, monkeypatch):
             assert limited.status_code == 429 and limited.headers['retry-after'] == '60'
     finally:
         module.app = original_app
+
+
+def test_prompted_json_skips_schema_decoding_but_still_validates(cloud_env, monkeypatch):
+    """Long answers ask for JSON in the prompt (schema decoding was ~10x slower) and are validated afterwards."""
+    replies = iter([
+        {'success': True, 'result': {'response': 'Here is the JSON:\n{"ids": ["IBD"]}'}},
+        {'success': True, 'result': {'response': '{"ids": ["MS"]}'}},
+    ])
+    calls = []
+
+    async def post(self, url, **kwargs):
+        calls.append(kwargs['json'])
+        return httpx.Response(200, json=next(replies), request=httpx.Request('POST', url))
+    monkeypatch.setattr(httpx.AsyncClient, 'post', post)
+    model = CloudflareModel()
+    assert asyncio.run(model.structured('Select IDs.', {'q': 'IBD'}, SCHEMA, prompted_json=True)) == {'ids': ['IBD']}
+    assert 'response_format' not in calls[0]
+    with pytest.raises(ValueError):
+        asyncio.run(model.structured('Select IDs.', {'q': 'IBD'}, SCHEMA, prompted_json=True))
+
+
+def test_parse_result_extracts_object_only_when_asked():
+    lead_in = {'response': 'Sure. {"ids": ["IBD"]} Done.'}
+    assert parse_result(lead_in, extract_object=True) == {'ids': ['IBD']}
+    with pytest.raises(json.JSONDecodeError):
+        parse_result(lead_in)

@@ -155,6 +155,7 @@ def test_grounding_rules():
     assert ungrounded_reason('CRP has 44,000 patients.', source, '') == 'number'
     assert ungrounded_reason('Use a 90-day window or the first 6 months.', source, '') is None
     assert ungrounded_reason('Use 12–24 months of follow-up.', source, '') is None
+    assert ungrounded_reason('Use medication counts for months 13–36.', source, '') is None
     assert ungrounded_reason('See ESR.csv.', source, '') == 'filename'
     assert ungrounded_reason('Filter `month_from_firstRA = 1`.', source, '') is None
     assert ungrounded_reason('Use `first_crp_value`.', source, '') == 'code name'

@@ -38,17 +38,19 @@ class CloudflareModel:
                 "enabled": self.ready, "reachable": self.last_success, "installed": self.configured,
                 "verified": self.last_success}
 
-    async def structured(self, system, context, schema, *, json_object=False):
+    async def structured(self, system, context, schema, *, json_object=False, prompted_json=False):
         if not self.ready:
             raise ValueError("Hosted chat is not enabled")
         # The model-in-path API is required for Workers AI prepaid Gateway billing.
         url = f"https://api.cloudflare.com/client/v4/accounts/{self.account}/ai/run/{MODEL}"
-        response_format = ({"type": "json_object"} if json_object else
-                           {"type": "json_schema", "json_schema": schema})
         body = {"stream": False, "max_tokens": 896 if json_object else 2048, "temperature": 0,
-                "response_format": response_format,
                 "messages": [{"role": "system", "content": "Reasoning: low\n" + system},
                              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}]}
+        if not prompted_json:
+            # Schema-constrained decoding ran about 10x slower on Workers AI (12 vs 120 tokens/s on Nov 30, 2026),
+            # so long answers ask for JSON in the prompt instead; the result is validated against the schema below.
+            body["response_format"] = ({"type": "json_object"} if json_object else
+                                       {"type": "json_schema", "json_schema": schema})
         headers = {"Authorization": "Bearer " + self._token, "cf-aig-gateway-id": self.gateway,
                    "cf-aig-collect-log": "true", "cf-aig-collect-log-payload": "false",
                    "cf-aig-max-attempts": "1"}
@@ -64,7 +66,7 @@ class CloudflareModel:
                 raise ValueError("Provider rejected the request")
             result = payload.get("result", payload)
             stage = 'assistant_output'
-            value = parse_result(result, allow_json_code_block=json_object)
+            value = parse_result(result, allow_json_code_block=json_object or prompted_json, extract_object=prompted_json)
             stage = 'schema_validation'
             Draft202012Validator(schema).validate(value)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError, ValidationError) as error:
@@ -87,7 +89,7 @@ class CloudflareModel:
         return value
 
 
-def parse_result(result, *, allow_json_code_block=False):
+def parse_result(result, *, allow_json_code_block=False, extract_object=False):
     """Accept native response and Responses-style assistant text, never reasoning."""
     if not isinstance(result, dict):
         raise ValueError("Invalid provider response")
@@ -113,4 +115,7 @@ def parse_result(result, *, allow_json_code_block=False):
         blocks = re.findall(r'```(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```', value, re.IGNORECASE | re.DOTALL)
         if len(blocks) == 1:
             value = blocks[0].strip()
+    if extract_object and not value.lstrip().startswith('{') and '{' in value and '}' in value:
+        # A prompted-JSON answer may start with a short lead-in ("Here is the JSON:"); take the outer object.
+        value = value[value.index('{'):value.rindex('}') + 1]
     return json.loads(value)
