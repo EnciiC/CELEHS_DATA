@@ -12,7 +12,7 @@ Three registry workbooks contain PRISM endoscopy scores and treatment-response i
 
 Documentation prepared from the column lists, labels and frequency tables supplied by Enci Cai on November 8, 2026. Aim 3 linkage instructions come from Enci’s existing MAJOR IBD Project README.
 
-Data contact: Ashwin. Contact details: ____________________
+Data contact: Ashwin.
 
 ## Files
 
@@ -38,7 +38,7 @@ This file includes diagnosis, age-at-diagnosis group, disease location/behavior/
 | `ucextente` | UC extent: E1 (Ulcerative proctitis), E2 (Left-sided UC), E3 (Extensive UC / Pancolitis), or N/A. | Category |
 | `dateofendoscopy` | Endoscopy date, supplied as yyyy-mm-dd. | Date |
 | `sescd` | Simple Endoscopic Score for Crohn’s Disease (SES-CD). Reported observed values 0–29, mostly 0, with missing values. | Integer or missing |
-| `modifiedbaronsscore` | Recorded modified Baron score. Values and coding have not yet been supplied. | Not supplied |
+| `modifiedbaronsscore` | Recorded modified Baron score. |  |
 | `hbi` | Harvey-Bradshaw Index (HBI), a Crohn’s disease clinical activity score. Reported observed values 0–19, with possible missing values. | Integer or missing |
 | `sccai` | Simple Clinical Colitis Activity Index (SCCAI), a UC clinical activity score. Reported observed values 0–12, with possible missing values. | Integer or missing |
 
@@ -59,11 +59,11 @@ This file records index treatment, its start date, baseline and post-treatment e
 | `Date of Start index treatment` | Index-treatment start date, yyyy-mm-dd. | Date |
 | `Findings on baseline endoscopy (within 6 months prior to start)` | Baseline endoscopy findings within six months before treatment: Mild, Moderate to severe or Normal. | Category |
 | `clinical response at 3 months` | Three-month response: Clinical remission, No response or Partial clinical response. | Category |
-| `clinical response at 12 months` | Twelve-month response, using the same three supplied categories. Separate 12-month frequencies were not supplied. | Category |
+| `clinical response at 12 months` | Twelve-month response, using the same three supplied categories. | Category |
 | `endoscopic severity at first endoscopy after therapy start` | Severity at the first endoscopy after therapy begins: Mild, Moderate to severe or Normal. | Category |
 | `Date of scope` | Scope date, yyyy-mm-dd. | Date |
 
-The supplied treatment frequencies total 337 entries. The three-month response frequencies total 325 entries. The 12-month categories were supplied as the same categories, but their separate counts were not supplied.
+The supplied treatment frequencies total 337 entries. The three-month response frequencies total 325 entries.
 
 ## 3. Legacy PRISM treatment-response registry
 
@@ -81,96 +81,96 @@ This file contains `week54_*` measurement columns and separate `wk52_remis` / `w
 | `prismid` | PRISM registry identifier. | Identifier |
 | `drugsubstudy` | Registry treatment code: ADA, IFX, RIS, TOFA, UPA, USK or VEDO. | Category |
 | `baseline_date` | Registry treatment-baseline date, yyyy-mm-dd. | Date |
-| `sex` | Sex field; response coding to be supplied. | Not supplied |
-| `hispanicorlatinoorigin` | Hispanic/Latino-origin field; response coding to be supplied. | Not supplied |
-| `race` | Race field; response coding to be supplied. | Not supplied |
+| `sex` | Sex field. |  |
+| `hispanicorlatinoorigin` | Hispanic/Latino-origin field. |  |
+| `race` | Race field. |  |
 | `ageatdiagnosisa` | Age at diagnosis group: A1 (16 years or younger), A2 (17 to 40 years), A3 (Over 40 years). | Category |
-| `locationlpriortofirstsurgery` | Disease-location field before first surgery; source coding to be supplied for this file. | Not supplied |
-| `behaviorb` | Disease-behavior field; source coding to be supplied for this file. | Not supplied |
-| `extente` | Disease-extent field; source coding to be supplied for this file. | Not supplied |
-| `dx` | Diagnosis: UC, CD and a few IC entries. Definition of IC to be confirmed. | Category |
-| `doesthesubjecthaveanyotherimmune` | Other immune-condition field; confirm the full question and response coding. | Not supplied |
-| `hasthesubjecteverhadbowelresecti` | Bowel-resection-history field; confirm the full question and response coding. | Not supplied |
-| `delzicoloralmesalamine` | Mesalamine (Delzicol) medication field; response coding and timing to be supplied. | Not supplied |
-| `asacolmesalamine` | Mesalamine (Asacol) medication field; response coding and timing to be supplied. | Not supplied |
-| `pentasamesalamine` | Mesalamine (Pentasa) medication field; response coding and timing to be supplied. | Not supplied |
-| `lialdamesalamine` | Mesalamine (Lialda) medication field; response coding and timing to be supplied. | Not supplied |
-| `aprisomesalamine` | Mesalamine (Apriso) medication field; response coding and timing to be supplied. | Not supplied |
-| `colazalbalsalazide` | Balsalazide (Colazal) medication field; response coding and timing to be supplied. | Not supplied |
-| `sulfasalazineazulfidine` | Sulfasalazine (Azulfidine) medication field; response coding and timing to be supplied. | Not supplied |
-| `dipentumolsalazine` | Olsalazine (Dipentum) medication field; response coding and timing to be supplied. | Not supplied |
-| `prednisone` | Prednisone medication field; response coding and timing to be supplied. | Not supplied |
-| `entocortbudesonide` | Budesonide (Entocort) medication field; response coding and timing to be supplied. | Not supplied |
-| `ucerisbudesonideer` | Budesonide ER (Uceris) medication field; response coding and timing to be supplied. | Not supplied |
-| `solumedrolmedrol` | Solu-Medrol/Medrol medication field; response coding and timing to be supplied. | Not supplied |
-| `ivsteroids` | Intravenous steroids medication field; response coding and timing to be supplied. | Not supplied |
-| `cortenemascortifoamproctofoam` | Cortenema/Cortifoam/Proctofoam medication field; response coding and timing to be supplied. | Not supplied |
-| `azathioprineimuranazasan` | Azathioprine (Imuran/Azasan) medication field; response coding and timing to be supplied. | Not supplied |
-| `methotrexate` | Methotrexate medication field; response coding and timing to be supplied. | Not supplied |
-| `mercaptopurinepurinethol6mp` | Mercaptopurine (Purinethol/6-MP) medication field; response coding and timing to be supplied. | Not supplied |
-| `ozanimodzeposia` | Ozanimod (Zeposia) medication field; response coding and timing to be supplied. | Not supplied |
-| `xeljanztofacitinib` | Tofacitinib (Xeljanz) medication field; response coding and timing to be supplied. | Not supplied |
-| `rinvoqupadacitinib` | Upadacitinib (Rinvoq) medication field; response coding and timing to be supplied. | Not supplied |
-| `remicadeinfliximab` | Infliximab (Remicade) medication field; response coding and timing to be supplied. | Not supplied |
-| `humiraadalimumab` | Adalimumab (Humira) medication field; response coding and timing to be supplied. | Not supplied |
-| `cimziacertalizumab` | Cimzia field as named in the source header medication field; response coding and timing to be supplied. | Not supplied |
-| `tysabrinatalizumab` | Natalizumab (Tysabri) medication field; response coding and timing to be supplied. | Not supplied |
-| `simponigolimumab` | Golimumab (Simponi) medication field; response coding and timing to be supplied. | Not supplied |
-| `entyviovedolizumab` | Vedolizumab (Entyvio) medication field; response coding and timing to be supplied. | Not supplied |
-| `stelaraustekinumab` | Ustekinumab (Stelara) medication field; response coding and timing to be supplied. | Not supplied |
-| `skyrizirisankizumab` | Risankizumab (Skyrizi) medication field; response coding and timing to be supplied. | Not supplied |
-| `whatisthesubjectscurrentsmokings` | Smoking-status field; confirm the full question and response coding. | Not supplied |
-| `heightcm` | Height field labeled in centimetres; source value format to be supplied. | Numeric format not supplied |
-| `weightkg` | Weight field labeled in kilograms; source value format to be supplied. | Numeric format not supplied |
-| `baseline_crp` | Baseline C-reactive protein (CRP) field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_hct` | Baseline Hematocrit field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_hgb` | Baseline Hemoglobin field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_esr` | Baseline Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_wbc` | Baseline White blood cell count field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_plt` | Baseline Platelet count field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_alb` | Baseline Albumin field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_hbi_total` | Baseline Harvey-Bradshaw Index (HBI) total field; units or score coding to be supplied. | Numeric format not supplied |
-| `baseline_sibdq_total` | Baseline Short Inflammatory Bowel Disease Questionnaire (SIBDQ) total field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_crp` | Week 14 C-reactive protein (CRP) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_hct` | Week 14 Hematocrit field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_hgb` | Week 14 Hemoglobin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_esr` | Week 14 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_wbc` | Week 14 White blood cell count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_plt` | Week 14 Platelet count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_alb` | Week 14 Albumin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_hbi_total` | Week 14 Harvey-Bradshaw Index (HBI) total field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_sccai_total` | Week 14 Simple Clinical Colitis Activity Index (SCCAI) total field; units or score coding to be supplied. | Numeric format not supplied |
-| `week14_sibdq` | Week 14 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_crp` | Week 30 C-reactive protein (CRP) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_hct` | Week 30 Hematocrit field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_hgb` | Week 30 Hemoglobin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_esr` | Week 30 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_wbc` | Week 30 White blood cell count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_plt` | Week 30 Platelet count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_alb` | Week 30 Albumin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_hbi` | Week 30 Harvey-Bradshaw Index (HBI) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_sccai` | Week 30 Simple Clinical Colitis Activity Index (SCCAI) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week30_sibdq` | Week 30 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_crp` | Week 54 C-reactive protein (CRP) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_hct` | Week 54 Hematocrit field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_hgb` | Week 54 Hemoglobin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_esr` | Week 54 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_wbc` | Week 54 White blood cell count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_plt` | Week 54 Platelet count field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_alb` | Week 54 Albumin field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_hbi` | Week 54 Harvey-Bradshaw Index (HBI) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_sccai` | Week 54 Simple Clinical Colitis Activity Index (SCCAI) field; units or score coding to be supplied. | Numeric format not supplied |
-| `week54_sibdq` | Week 54 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied. | Numeric format not supplied |
-| `bmi_bl` | Baseline BMI field; calculation and source value format to be supplied. | Numeric format not supplied |
+| `locationlpriortofirstsurgery` | Disease-location field before first surgery. |  |
+| `behaviorb` | Disease-behavior field. |  |
+| `extente` | Disease-extent field. |  |
+| `dx` | Diagnosis: UC, CD and a few IC entries. | Category |
+| `doesthesubjecthaveanyotherimmune` | Other immune-condition field. |  |
+| `hasthesubjecteverhadbowelresecti` | Bowel-resection-history field. |  |
+| `delzicoloralmesalamine` | Mesalamine (Delzicol) medication field. |  |
+| `asacolmesalamine` | Mesalamine (Asacol) medication field. |  |
+| `pentasamesalamine` | Mesalamine (Pentasa) medication field. |  |
+| `lialdamesalamine` | Mesalamine (Lialda) medication field. |  |
+| `aprisomesalamine` | Mesalamine (Apriso) medication field. |  |
+| `colazalbalsalazide` | Balsalazide (Colazal) medication field. |  |
+| `sulfasalazineazulfidine` | Sulfasalazine (Azulfidine) medication field. |  |
+| `dipentumolsalazine` | Olsalazine (Dipentum) medication field. |  |
+| `prednisone` | Prednisone medication field. |  |
+| `entocortbudesonide` | Budesonide (Entocort) medication field. |  |
+| `ucerisbudesonideer` | Budesonide ER (Uceris) medication field. |  |
+| `solumedrolmedrol` | Solu-Medrol/Medrol medication field. |  |
+| `ivsteroids` | Intravenous steroids medication field. |  |
+| `cortenemascortifoamproctofoam` | Cortenema/Cortifoam/Proctofoam medication field. |  |
+| `azathioprineimuranazasan` | Azathioprine (Imuran/Azasan) medication field. |  |
+| `methotrexate` | Methotrexate medication field. |  |
+| `mercaptopurinepurinethol6mp` | Mercaptopurine (Purinethol/6-MP) medication field. |  |
+| `ozanimodzeposia` | Ozanimod (Zeposia) medication field. |  |
+| `xeljanztofacitinib` | Tofacitinib (Xeljanz) medication field. |  |
+| `rinvoqupadacitinib` | Upadacitinib (Rinvoq) medication field. |  |
+| `remicadeinfliximab` | Infliximab (Remicade) medication field. |  |
+| `humiraadalimumab` | Adalimumab (Humira) medication field. |  |
+| `cimziacertalizumab` | Cimzia field as named in the source header medication field. |  |
+| `tysabrinatalizumab` | Natalizumab (Tysabri) medication field. |  |
+| `simponigolimumab` | Golimumab (Simponi) medication field. |  |
+| `entyviovedolizumab` | Vedolizumab (Entyvio) medication field. |  |
+| `stelaraustekinumab` | Ustekinumab (Stelara) medication field. |  |
+| `skyrizirisankizumab` | Risankizumab (Skyrizi) medication field. |  |
+| `whatisthesubjectscurrentsmokings` | Smoking-status field. |  |
+| `heightcm` | Height field labeled in centimetres. |  |
+| `weightkg` | Weight field labeled in kilograms. |  |
+| `baseline_crp` | Baseline C-reactive protein (CRP) field. |  |
+| `baseline_hct` | Baseline Hematocrit field. |  |
+| `baseline_hgb` | Baseline Hemoglobin field. |  |
+| `baseline_esr` | Baseline Erythrocyte sedimentation rate (ESR) field. |  |
+| `baseline_wbc` | Baseline White blood cell count field. |  |
+| `baseline_plt` | Baseline Platelet count field. |  |
+| `baseline_alb` | Baseline Albumin field. |  |
+| `baseline_hbi_total` | Baseline Harvey-Bradshaw Index (HBI) total field. |  |
+| `baseline_sibdq_total` | Baseline Short Inflammatory Bowel Disease Questionnaire (SIBDQ) total field. |  |
+| `week14_crp` | Week 14 C-reactive protein (CRP) field. |  |
+| `week14_hct` | Week 14 Hematocrit field. |  |
+| `week14_hgb` | Week 14 Hemoglobin field. |  |
+| `week14_esr` | Week 14 Erythrocyte sedimentation rate (ESR) field. |  |
+| `week14_wbc` | Week 14 White blood cell count field. |  |
+| `week14_plt` | Week 14 Platelet count field. |  |
+| `week14_alb` | Week 14 Albumin field. |  |
+| `week14_hbi_total` | Week 14 Harvey-Bradshaw Index (HBI) total field. |  |
+| `week14_sccai_total` | Week 14 Simple Clinical Colitis Activity Index (SCCAI) total field. |  |
+| `week14_sibdq` | Week 14 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field. |  |
+| `week30_crp` | Week 30 C-reactive protein (CRP) field. |  |
+| `week30_hct` | Week 30 Hematocrit field. |  |
+| `week30_hgb` | Week 30 Hemoglobin field. |  |
+| `week30_esr` | Week 30 Erythrocyte sedimentation rate (ESR) field. |  |
+| `week30_wbc` | Week 30 White blood cell count field. |  |
+| `week30_plt` | Week 30 Platelet count field. |  |
+| `week30_alb` | Week 30 Albumin field. |  |
+| `week30_hbi` | Week 30 Harvey-Bradshaw Index (HBI) field. |  |
+| `week30_sccai` | Week 30 Simple Clinical Colitis Activity Index (SCCAI) field. |  |
+| `week30_sibdq` | Week 30 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field. |  |
+| `week54_crp` | Week 54 C-reactive protein (CRP) field. |  |
+| `week54_hct` | Week 54 Hematocrit field. |  |
+| `week54_hgb` | Week 54 Hemoglobin field. |  |
+| `week54_esr` | Week 54 Erythrocyte sedimentation rate (ESR) field. |  |
+| `week54_wbc` | Week 54 White blood cell count field. |  |
+| `week54_plt` | Week 54 Platelet count field. |  |
+| `week54_alb` | Week 54 Albumin field. |  |
+| `week54_hbi` | Week 54 Harvey-Bradshaw Index (HBI) field. |  |
+| `week54_sccai` | Week 54 Simple Clinical Colitis Activity Index (SCCAI) field. |  |
+| `week54_sibdq` | Week 54 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field. |  |
+| `bmi_bl` | Baseline BMI field. |  |
 | `wk14_remis` | Week-14 registry clinical status; retain every supplied label, including non-assessment statuses. | Category |
-| `wk30_remis` | Week-30 registry clinical-status field; categories were not supplied. | Not supplied |
+| `wk30_remis` | Week-30 registry clinical-status field. |  |
 | `wk52_remis` | Week-52 registry clinical status; retain every supplied label, including non-assessment statuses. | Category |
-| `endo_date` | Endoscopy-date field; exact source representation to be supplied. | Date format not supplied |
-| `crohns` | Crohn-related field; exact definition and coding to be supplied. | Not supplied |
-| `week14_composite` | Week-14 composite-outcome field; definition and coding to be supplied. | Not supplied |
-| `week52_composite` | Week-52 composite-outcome field; definition and coding to be supplied. | Not supplied |
-| `week30_composite` | Week-30 composite-outcome field; definition and coding to be supplied. | Not supplied |
-| `endo_remission` | Endoscopic-remission field; cutoff and coding to be supplied. | Not supplied |
+| `endo_date` | Endoscopy-date field. |  |
+| `crohns` | Crohn-related field. |  |
+| `week14_composite` | Week-14 composite-outcome field. |  |
+| `week52_composite` | Week-52 composite-outcome field. |  |
+| `week30_composite` | Week-30 composite-outcome field. |  |
+| `endo_remission` | Endoscopic-remission field. |  |
 
 ## Relationship to Aim 3
 
@@ -188,7 +188,7 @@ For the MGH file, the stated comparisons correspond to:
 | Remission versus no response | Clinical remission | No response |
 | Remission or partial response versus no response | Clinical remission or Partial clinical response | No response |
 
-Partial clinical response is separate from the first stated comparison. For the legacy file, confirm the approved recoding of Response, No remission, LOR and other statuses before constructing those outcomes. Definitions of `week14_composite`, `week30_composite`, `week52_composite` and `endo_remission` still need to be supplied.
+Partial clinical response is separate from the first stated comparison.
 
 ### EHR linkage
 
@@ -243,8 +243,6 @@ Keep literal `N/A` labels separate from blank/NA cells. Zero is a value, not a m
 ## Adding another registry file
 
 Add its exact filename/path, purpose, row unit, identifier fields, date basis, column names and meanings, outcome categories and linkage instructions. Record its version and the scripts used to prepare it. Keep new raw labels intact until their recoding has been reviewed.
-
-Patient counts, unique-patient overlap, full date coverage and confirmed row uniqueness: ____________________
 
 ## Term references
 

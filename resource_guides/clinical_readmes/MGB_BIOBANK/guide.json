@@ -1,91 +1,100 @@
 {
-  "overview": "The MGB Biobank README describes daily codified EHR files, monthly unrolled NLP data and a demographics file for the 2025 patients.",
+  "overview": "The MGB Biobank 2025 data for CELEHS lab members: daily codified EHR files (diagnosis, medication, lab, procedure), monthly NLP concept counts and a demographics file. The project is on Eris/Partners.",
   "locations": [
     {
-      "label": "2025 project",
+      "label": "Biobank 2025 project on Eris/Partners",
       "kind": "data",
       "value": "/data/vbio-methodsdev/SHARE/BIOBANK/2025"
     },
     {
       "label": "Daily codified CSV batches",
       "kind": "data",
-      "value": "/data/vbio-methodsdev/SHARE/BIOBANK/2025/Processed_Data/codified/rolled_<TYPE>_Group_Code"
-    },
-    {
-      "label": "Raw NILE output (relative to project)",
-      "kind": "data",
-      "value": "Raw_Data/Raw_NILE_output"
+      "value": "/data/vbio-methodsdev/SHARE/BIOBANK/2025/Processed_Data/codified/"
     },
     {
       "label": "Monthly NLP",
       "kind": "data",
-      "value": "/data/vbio-methodsdev/SHARE/BIOBANK/Processed_Data/cleaned_unrolled"
-    },
-    {
-      "label": "Demographics (relative to project)",
-      "kind": "data",
-      "value": "Processed_Data/Demographic/Biobank2025_Demographic_RaceFeldman_CD_ZIP_Dth_Cnst_hcu_addr_n159763_2026_0506_sq.csv"
+      "value": "/data/vbio-methodsdev/SHARE/BIOBANK/Processed_Data/cleaned_unrolled/"
     }
   ],
   "sections": [
     {
-      "title": "Storage and access",
+      "title": "Storage",
       "views": [
         "access",
         "location"
       ],
-      "match": "o2|access|mssql",
+      "match": "\\beris\\b|partners|storage|where|mssql|stored",
       "items": [
-        "The README places the project on Eris/Partners and raw codified data in MSSQL. Its September 2026 update lists O2 access as pending HMS–BWH DUA acceptance."
+        "The Biobank 2025 project is on Eris/Partners at /data/vbio-methodsdev/SHARE/BIOBANK/2025. Raw codified data are in the MSSQL database, not on Eris."
+      ]
+    },
+    {
+      "title": "Contact",
+      "views": [
+        "access"
+      ],
+      "match": "contact|who (?:wrote|maintains|made)|author|curator",
+      "items": [
+        "SM Sweet wrote the README (September 2026)."
+      ]
+    },
+    {
+      "title": "Getting started",
+      "views": [
+        "start"
+      ],
+      "match": "get started|getting started|how (?:do|should) i start|where (?:do|should) i start",
+      "items": [
+        "Open the project folder on Eris/Partners: /data/vbio-methodsdev/SHARE/BIOBANK/2025.",
+        "Choose a data type under Files and contents: daily codified data (diagnosis, medication, lab, procedure), monthly NLP or demographics.",
+        "Each item shows its folder, patient counts and date coverage."
       ]
     },
     {
       "title": "Daily codified data",
       "views": [
-        "files",
-        "start"
+        "files"
       ],
-      "match": "codified|diagnos|medication|procedure|lab",
+      "explorer": "codified",
+      "match": "codified|diagnos|medication|procedure|\\blabs?\\b|phecode",
       "items": [
-        "Daily CSV batches are grouped by diagnosis (Phecode), medication (Med), laboratory (Lab) and procedure (Proc). Raw codified data are in MSSQL."
+        "Daily codified data are batched CSV files, one folder per code type: rolled_Phecode_Group_Code (diagnosis), rolled_Med_Group_Code (medication), rolled_Lab_Group_Code (lab) and rolled_Proc_Group_Code (procedure)."
       ]
     },
     {
       "title": "Patients and codes by data type",
       "views": [
-        "statistics",
-        "counts"
+        "statistics"
       ],
-      "match": "patient|how many|unique|codes",
+      "explorer": "codified",
+      "match": "how many|patient counts?|unique|number of (?:patients|codes)",
       "items": [
-        "Diagnosis: 156,735 patients / 1,868 codes. Medication: 151,617 / 2,662. Lab: 148,955 / 7,276. Procedure: 155,827 / 248. These are separate counts for each type."
+        "Diagnosis: 156,735 patients and 1,868 codes. Medication: 151,617 and 2,662. Lab: 148,955 and 7,276. Procedure: 155,827 and 248. Each type is counted separately."
       ]
     },
     {
       "title": "Codified date coverage",
       "views": [
-        "statistics",
-        "dates"
+        "statistics"
       ],
-      "match": "^(?:(?!.*\\b(?:nlp|nile|cui|demographics?)\\b)|(?=.*\\b(?:codified|diagnosis|medication|lab|procedure)\\b)).*\\b(?:dates?|coverage|earliest|latest)\\b",
+      "explorer": "codified",
+      "match": "^(?:(?!.*\\b(?:nlp|nile|cui|demographics?|birth)\\b)).*(?:dates?|years?|coverage|time span|earliest|latest|when)",
       "items": [
-        "Minimum / median / maximum by type: diagnosis 1994-01-01 / 2018-10-30 / 2025-05-06; lab 1994-01-01 / 2017-09-13 / 2025-05-06; procedure 1994-01-02 / 2017-04-17 / 2025-02-28.",
-        "Medication: 1994-01-01 / 2017-01-23 / 2915-08-16 as printed. Confirm the maximum with the curator before using it."
+        "Minimum / median / maximum dates by type: diagnosis 1994-01-01 / 2018-10-30 / 2025-05-06; medication 1994-01-01 / 2017-01-23 / 2915-08-16 (as printed in the README); lab 1994-01-01 / 2017-09-13 / 2025-05-06; procedure 1994-01-02 / 2017-04-17 / 2025-02-28."
       ]
     },
     {
       "title": "NLP",
       "views": [
         "files",
-        "start",
-        "statistics",
-        "counts",
-        "dates"
+        "statistics"
       ],
-      "match": "nlp|nile|cui",
+      "explorer": "nlp",
+      "match": "\\bnlp\\b|nile|\\bcuis?\\b|notes?",
       "items": [
         "Raw NILE output is organized by RPDR note file. Monthly unrolled NLP data are batched by patient.",
-        "154,954 patients and 296,265 distinct CUIs including acronyms. Minimum March 1976, median December 2005, maximum July 2025."
+        "154,954 patients and 296,265 distinct CUIs, including acronyms. Months run from 1976-03 to 2025-07 (median 2005-12)."
       ]
     },
     {
@@ -93,14 +102,13 @@
       "views": [
         "files",
         "columns",
-        "statistics",
-        "counts",
-        "dates"
+        "statistics"
       ],
-      "match": "demograph|birth|race",
+      "explorer": "demographics",
+      "match": "demograph|birth|race|\\bsex\\b|death|consent|zip|address|columns?",
       "items": [
-        "The summary table reports 157,963 unique patients. Minimum, median and maximum birth dates are 1912-11-06, 1962-12-18 and 2021-12-03.",
-        "Demographic file columns: PATIENT_NUM, BIRTH_DATE, SEX_CD, RACE_CD, subject_id, Race_Cd_updated, EMPI, zip_cd, VITAL_STATUS_Death_Flag, Death_date, Consent_date, race_American_Indian_Alaska_Native, race_Native_Hawaiian_Pacific_Islander, race_White, race_Other, race_Declined, race_Unknown, race_Unavailable, race_Not_Given, race_NOT_REPORTED, hispanic, race_feldman, hcu, empi, Address, Address2, City, State, Zip, hypertension, diabetes, cad, hf, ra."
+        "The demographics file covers 157,963 unique patients. Birth dates run from 1912-11-06 to 2021-12-03 (median 1962-12-18).",
+        "The demographics file has 34 columns, including PATIENT_NUM, BIRTH_DATE, SEX_CD, RACE_CD, EMPI, zip_cd, VITAL_STATUS_Death_Flag, Death_date and Consent_date. The full list is under Files and contents."
       ]
     }
   ],
@@ -139,5 +147,215 @@
     "cad",
     "hf",
     "ra"
+  ],
+  "field_notes": {
+    "PATIENT_NUM": "`PATIENT_NUM`",
+    "BIRTH_DATE": "`BIRTH_DATE`",
+    "SEX_CD": "`SEX_CD`",
+    "RACE_CD": "`RACE_CD`",
+    "subject_id": "`subject_id`",
+    "Race_Cd_updated": "`Race_Cd_updated`",
+    "EMPI": "`EMPI`",
+    "zip_cd": "`zip_cd`",
+    "VITAL_STATUS_Death_Flag": "`VITAL_STATUS_Death_Flag`",
+    "Death_date": "`Death_date`",
+    "Consent_date": "`Consent_date`",
+    "race_American_Indian_Alaska_Native": "`race_American_Indian_Alaska_Native`",
+    "race_Native_Hawaiian_Pacific_Islander": "`race_Native_Hawaiian_Pacific_Islander`",
+    "race_White": "`race_White`",
+    "race_Other": "`race_Other`",
+    "race_Declined": "`race_Declined`",
+    "race_Unknown": "`race_Unknown`",
+    "race_Unavailable": "`race_Unavailable`",
+    "race_Not_Given": "`race_Not_Given`",
+    "race_NOT_REPORTED": "`race_NOT_REPORTED`",
+    "hispanic": "`hispanic`",
+    "race_feldman": "`race_feldman`",
+    "hcu": "`hcu`",
+    "empi": "`empi`",
+    "Address": "`Address`",
+    "Address2": "`Address2`",
+    "City": "`City`",
+    "State": "`State`",
+    "Zip": "`Zip`",
+    "hypertension": "`hypertension`",
+    "diabetes": "`diabetes`",
+    "cad": "`cad`",
+    "hf": "`hf`",
+    "ra": "`ra`"
+  },
+  "file_columns": {
+    "Processed_Data/codified/rolled_Phecode_Group_Code/": [],
+    "Processed_Data/codified/rolled_Med_Group_Code/": [],
+    "Processed_Data/codified/rolled_Lab_Group_Code/": [],
+    "Processed_Data/codified/rolled_Proc_Group_Code/": [],
+    "Raw_Data/Raw_NILE_output/": [],
+    "/data/vbio-methodsdev/SHARE/BIOBANK/Processed_Data/cleaned_unrolled/": [],
+    "Processed_Data/Demographic/Biobank2025_Demographic_RaceFeldman_CD_ZIP_Dth_Cnst_hcu_addr_n159763_2026_0506_sq.csv": [
+      "PATIENT_NUM",
+      "BIRTH_DATE",
+      "SEX_CD",
+      "RACE_CD",
+      "subject_id",
+      "Race_Cd_updated",
+      "EMPI",
+      "zip_cd",
+      "VITAL_STATUS_Death_Flag",
+      "Death_date",
+      "Consent_date",
+      "race_American_Indian_Alaska_Native",
+      "race_Native_Hawaiian_Pacific_Islander",
+      "race_White",
+      "race_Other",
+      "race_Declined",
+      "race_Unknown",
+      "race_Unavailable",
+      "race_Not_Given",
+      "race_NOT_REPORTED",
+      "hispanic",
+      "race_feldman",
+      "hcu",
+      "empi",
+      "Address",
+      "Address2",
+      "City",
+      "State",
+      "Zip",
+      "hypertension",
+      "diabetes",
+      "cad",
+      "hf",
+      "ra"
+    ]
+  },
+  "explorer": {
+    "intro": "Choose a category, then an item to see its folder, counts and date coverage.",
+    "categories": [
+      {
+        "id": "codified",
+        "label": "Codified EHR",
+        "summary": "Daily codified data in batched CSV files, one folder per code type.",
+        "facts": [
+          "Raw codified data are in the MSSQL database, not on Eris."
+        ],
+        "items": [
+          {
+            "id": "diagnosis",
+            "label": "Diagnosis (Phecode)",
+            "facts": [
+              "156,735 patients and 1,868 codes.",
+              "Dates 1994-01-01 to 2025-05-06 (median 2018-10-30)."
+            ],
+            "files": [
+              {
+                "path": "Processed_Data/codified/rolled_Phecode_Group_Code/",
+                "role": "Daily CSV batches"
+              }
+            ]
+          },
+          {
+            "id": "medication",
+            "label": "Medication",
+            "facts": [
+              "151,617 patients and 2,662 codes.",
+              "Dates 1994-01-01 to 2915-08-16 as printed in the README (median 2017-01-23)."
+            ],
+            "files": [
+              {
+                "path": "Processed_Data/codified/rolled_Med_Group_Code/",
+                "role": "Daily CSV batches"
+              }
+            ]
+          },
+          {
+            "id": "lab",
+            "label": "Lab",
+            "facts": [
+              "148,955 patients and 7,276 codes.",
+              "Dates 1994-01-01 to 2025-05-06 (median 2017-09-13)."
+            ],
+            "files": [
+              {
+                "path": "Processed_Data/codified/rolled_Lab_Group_Code/",
+                "role": "Daily CSV batches"
+              }
+            ]
+          },
+          {
+            "id": "procedure",
+            "label": "Procedure",
+            "facts": [
+              "155,827 patients and 248 codes.",
+              "Dates 1994-01-02 to 2025-02-28 (median 2017-04-17)."
+            ],
+            "files": [
+              {
+                "path": "Processed_Data/codified/rolled_Proc_Group_Code/",
+                "role": "Daily CSV batches"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nlp",
+        "label": "NLP",
+        "summary": "Concepts (CUIs) found in clinical notes by NILE.",
+        "items": [
+          {
+            "id": "nlp_monthly",
+            "label": "Monthly NLP (unrolled)",
+            "facts": [
+              "154,954 patients and 296,265 distinct CUIs, including acronyms.",
+              "Months 1976-03 to 2025-07 (median 2005-12)."
+            ],
+            "files": [
+              {
+                "path": "/data/vbio-methodsdev/SHARE/BIOBANK/Processed_Data/cleaned_unrolled/",
+                "role": "Patient batches"
+              }
+            ]
+          },
+          {
+            "id": "nile_raw",
+            "label": "Raw NILE output",
+            "facts": [
+              "One output per RPDR note file."
+            ],
+            "files": [
+              {
+                "path": "Raw_Data/Raw_NILE_output/",
+                "role": "Folder"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demographics",
+        "label": "Demographics",
+        "summary": "One demographics file for the 2025 patients.",
+        "items": [
+          {
+            "id": "demographics",
+            "label": "Demographics file",
+            "facts": [
+              "157,963 unique patients.",
+              "Birth dates 1912-11-06 to 2021-12-03 (median 1962-12-18)."
+            ],
+            "files": [
+              {
+                "path": "Processed_Data/Demographic/Biobank2025_Demographic_RaceFeldman_CD_ZIP_Dth_Cnst_hcu_addr_n159763_2026_0506_sq.csv",
+                "role": "Demographics CSV"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "model_notes": [
+    "The README does not describe an O2 copy of the Biobank data.",
+    "The README does not give meanings for the demographic columns beyond their names."
   ]
 }

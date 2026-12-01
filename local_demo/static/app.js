@@ -209,7 +209,8 @@ function answerFile(section, file) {
   if (file.show_types && file.types?.length) card.append(el('p', `Types: ${file.types.join(', ')}`, 'note'));
   const links = el('div', null, 'resource-links'); const path = pathDisclosure(file);
   if (path) links.append(path);
-  if (file.dictionaries?.length) links.append(dictionaryDisclosure(file.dictionaries));
+  const located = (file.dictionaries || []).filter(d => d.location);  // only dictionaries with a documented location
+  if (located.length) links.append(dictionaryDisclosure(located));
   if (file.readme_kind) links.append(smallButton(section.dataset.public_summary ? 'File documentation' : 'Original README', () => openDocument(section.dataset.id, file.readme_kind)));
   card.append(links);
   if ((section.dataset.documentation_only || file.topic_id === 'ibd_agents') && file.column_descriptions?.length) {
@@ -526,7 +527,7 @@ function readmesPanel(record) {
 }
 function dictionariesPanel(record) {
   const panel = el('div');
-  for (const dictionary of record.dictionaries || []) {
+  for (const dictionary of (record.dictionaries || []).filter(d => d.location)) {
     const card = el('div', null, 'panel-box'); card.append(el('h3', dictionary.name), el('p', dictionary.description));
     if (dictionary.location) card.append(el('code', dictionary.location, 'source-location'));
     if (dictionary.status || !dictionary.location) card.append(el('p', dictionary.status || 'Not documented', 'note'));
@@ -562,7 +563,8 @@ async function openDataset(id) {
         ['Treatment-response chart review', 'Tell me about the chart review agent for treatment response']
       ]);
     }
-    Object.assign(views, {READMEs:readmesPanel, Dictionaries:dictionariesPanel});
+    Object.assign(views, {READMEs:readmesPanel});
+    if ((record.dictionaries || []).some(d => d.location) || record.documentation_only) views.Dictionaries = dictionariesPanel;
     function select(name) { [...tabs.children].forEach(b => b.classList.toggle('active', b.textContent === name)); area.replaceChildren(views[name](record)); }
     for (const name of Object.keys(views)) tabs.append(smallButton(name, () => select(name), ''));
     node.append(tabs, area); select('Files and columns'); window.scrollTo({top:0,behavior:'smooth'});

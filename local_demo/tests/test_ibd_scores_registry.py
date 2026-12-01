@@ -82,9 +82,11 @@ def test_new_original_readmes_are_served_as_saved(client):
     assert client.get('/api/datasets/IBD/download/deID%20scores.xlsx').status_code==404
 
 
-def test_registry_to_score_linkage_requires_confirmation(client):
+def test_registry_to_score_linkage_shows_only_documented_fields(client):
     result=ask(client,'How do I link the IBD registry to microbiome data?')
-    assert 'Confirm the identifier mapping' in result['answer']
+    assert 'patient_num' in result['answer']
+    # Curator follow-ups (confirm the mapping, blank linkage-script field) are not shown to users.
+    assert 'Confirm the identifier mapping' not in result['answer'] and '____' not in result['answer']
     assert '±30 days' not in result['answer']  # No registry-to-score rule was supplied.
 
 

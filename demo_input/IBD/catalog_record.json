@@ -458,12 +458,6 @@
         }
       ],
       "views": {
-        "underlying": [
-          {
-            "heading": "Additional information",
-            "line_prefix": "- Microbiome sampling dates"
-          }
-        ],
         "linkage": [
           {
             "heading": "Linking to EHR"
@@ -475,6 +469,12 @@
           },
           {
             "heading": "Biobank worksheet"
+          }
+        ],
+        "underlying": [
+          {
+            "heading": "Overview",
+            "paragraphs": 1
           }
         ]
       },

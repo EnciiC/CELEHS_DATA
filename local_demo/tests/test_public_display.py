@@ -1,0 +1,133 @@
+"""What website users see: aligned tabs, category explorers, and no unconfirmed curator notes."""
+import json
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from local_demo.app import app
+from local_demo.public_text import UNCONFIRMED, scrub
+from local_demo.resource_guides import INTERNAL_NOTE
+
+
+@pytest.fixture(scope='module')
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def flat(value):
+    """All display strings in a view, skipping synthetic-data labels (they say the rows are fake)."""
+    if isinstance(value, dict):
+        return ' '.join(flat(v) for k, v in value.items() if k not in {'demo_rule', 'Demo rule'})
+    if isinstance(value, list):
+        return ' '.join(flat(v) for v in value)
+    return value if isinstance(value, str) else ''
+
+
+def explorer(record):
+    return next(b['explorer'] for b in record['views']['files'] if b['kind'] == 'explorer')
+
+
+def test_raprod5_brass_is_a_linked_dataset_and_first_ra_date_is_gone(client):
+    record = client.get('/api/resources/MGB_RAPROD5').json()
+    tree = explorer(record)
+    cohort = next(c for c in tree['categories'] if c['id'] == 'cohort')
+    assert cohort['label'] == 'Cohort & linked data'
+    assert [i['id'] for i in cohort['items']] == ['demographics', 'komap', 'brass']
+    brass = next(i for i in cohort['items'] if i['id'] == 'brass')
+    assert brass['label'] == 'BRASS (linked dataset)'
+    assert 'registry' not in flat(brass).lower()
+    assert brass['files'][0]['path'] == '/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS/'
+    text = json.dumps(record) + client.get('/api/resources/MGB_RAPROD5/readme').json()['text']
+    assert 'RAPROD5_1stRADate' not in text and 'First RA diagnosis date' not in text
+    answer = client.post('/api/chat', json={'query': 'Can we link these patients to a registry?',
+                                            'previous_dataset_ids': ['MGB_RAPROD5'], 'use_llm': False}).json()
+    assert 'BRASS is a separate MGB dataset' in answer['intro'] and 'registry' not in answer['intro'].lower()
+
+
+@pytest.mark.parametrize('resource,categories', [
+    ('MGB_BIOBANK', ['Codified EHR', 'NLP', 'Demographics']),
+    ('KDI_RA', ['Cohort', 'Clinical notes', 'DAS agent output']),
+])
+def test_biobank_and_kdi_browse_by_category(client, resource, categories):
+    record = client.get('/api/resources/' + resource).json()
+    tree = explorer(record)
+    assert [c['label'] for c in tree['categories']] == categories
+    for category in tree['categories']:
+        for item in category['items']:
+            assert item['facts'] or item['files'], item['label']
+            for file in item['files']:
+                assert file['path'].startswith('/'), file['path']
+
+
+def test_kdi_paths_are_used_as_written(client):
+    tree = explorer(client.get('/api/resources/KDI_RA').json())
+    results = next(i for c in tree['categories'] for i in c['items'] if i['id'] == 'results')
+    assert results['files'][0]['path'] == '/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/results.csv'
+    assert any('`calculated_das_category` — High, moderate, low or remission' in c for c in results['files'][0]['columns'])
+
+
+def test_tabs_do_not_repeat_each_other(client):
+    for summary in client.get('/api/resources').json()['resources']:
+        views = client.get('/api/resources/' + summary['id']).json()['views']
+        start, files, code = flat(views['start']), flat(views['files']), flat(views['code'])
+        assert start != files, summary['id']
+        for sentence in re.split(r'(?<=[.!?])\s+', start):
+            if len(sentence) > 40:
+                assert sentence not in code, (summary['id'], sentence)
+
+
+def test_no_unconfirmed_notes_in_resource_views_or_readmes(client):
+    for summary in client.get('/api/resources').json()['resources']:
+        record = client.get('/api/resources/' + summary['id']).json()
+        text = flat(record['views'])
+        assert not INTERNAL_NOTE.search(text), (summary['id'], INTERNAL_NOTE.search(text).group(0))
+        # Access instructions such as "Confirm the applicable UKB authorization" are guidance, not open items.
+        note = re.search(r'to be confirmed|pending|open question|_{4,}|to be supplied|not (?:yet )?supplied', text, re.I)
+        assert not note, (summary['id'], note and note.group(0))
+    for resource in ['MGB_RAPROD5', 'MGB_BIOBANK', 'KDI_RA']:
+        readme = client.get(f'/api/resources/{resource}/readme').json()['text']
+        assert not re.search(r'confirm|pending|absent from|curator question|\[give ', readme, re.I), resource
+
+
+def test_no_unconfirmed_notes_on_dataset_pages(client):
+    for dataset in client.get('/api/inventory').json()['datasets']:
+        record = client.get('/api/datasets/' + dataset['id']).json()
+        shown = {k: record[k] for k in ('column_descriptions', 'documented_files', 'readme_topics', 'resources', 'file_details')
+                 if k in record}
+        text = flat(shown)
+        match = UNCONFIRMED.search(text)
+        assert not match, (dataset['id'], text[max(0, match.start() - 80):match.end() + 40])
+
+
+def test_scrub_keeps_documented_part_and_checks():
+    assert scrub('Diagnosis: UC, CD and a few IC entries. Definition of IC to be confirmed.') == 'Diagnosis: UC, CD and a few IC entries.'
+    assert scrub('Sex field; response coding to be supplied.') == 'Sex field.'
+    assert scrub('- Confirm that every feature date falls inside the declared window.') == \
+        '- Confirm that every feature date falls inside the declared window.'
+    assert scrub('| `low` | Field named low. Its definition is pending. | Pending |') == '| `low` | Field named low. |  |'
+    assert scrub('Data contact: ____________________\n\nKeep this.\n') == '\nKeep this.\n'
+
+
+@pytest.mark.parametrize('question,previous,expected', [
+    ('Where is the medication data?', ['MGB_BIOBANK'], 'The Biobank 2025 project is on Eris/Partners'),
+    ('Is it on O2?', ['MGB_BIOBANK'], 'The Biobank 2025 project is on Eris/Partners'),
+    ('What are the demographic columns?', ['MGB_BIOBANK'], 'The demographics file has 34 columns'),
+    ('What are the DAS categories?', ['KDI_RA'], 'DAS categories are high, moderate, low and remission'),
+    ('What is BRASS?', ['KDI_RA'], 'BRASS is a separate MGB dataset'),
+])
+def test_chat_leads_with_the_same_fact_the_browse_page_shows(client, question, previous, expected):
+    result = client.post('/api/chat', json={'query': question, 'previous_dataset_ids': previous,
+                                            'selection': {'kind': 'resource', 'id': previous[0]}, 'use_llm': False}).json()
+    assert result['intro'].startswith(expected), result['intro']
+
+
+def test_model_notes_reach_the_model_but_not_the_page(client):
+    from local_demo.guide_qa import resource_documentation
+    entry = client.app.state.catalog.library.entries['MGB_RAPROD5']
+    docs = dict(resource_documentation(entry))
+    assert 'STANDARDIZED_CRP.csv differ' in docs['Not described in the README']
+    page = json.dumps(client.get('/api/resources/MGB_RAPROD5').json())
+    assert 'model_notes' not in page and 'Not described in the README' not in page
+    assert 'STANDARDIZED_CRP.csv differ' not in page

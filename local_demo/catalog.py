@@ -20,6 +20,7 @@ from .readme_resources import prepare_readmes, extra_facts
 from .resource_guides import ResourceLibrary
 from .hosting import provider
 from .ms import SITES, load_ms, ms_ids
+from .public_text import scrub_record
 
 PROJECT = Path(__file__).resolve().parents[1]
 INPUT = PROJECT / "demo_input"
@@ -216,6 +217,7 @@ class Catalog:
                         raise ValueError(f"CSV columns differ from schema: {file['file']}")
                     if sum(1 for _ in rows) != file["rows"]:
                         raise ValueError(f"CSV row count differs from metadata: {file['file']}")
+            scrub_record(record)  # curator-facing notes (pending, to be confirmed) are not shown to users
             full_original = english_only(original_text(directory / "README_original.docx"))
             documents[folder] = {
                 # README.md remains the detailed internal generation/review file.
@@ -237,6 +239,7 @@ class Catalog:
                 directory = ms_source if self.public_ms_directory else ms_source / dataset_id
                 records[dataset_id], documents[dataset_id], facts[dataset_id] = load_ms(
                     directory, site, public=self.public_ms_directory is not None)
+                scrub_record(records[dataset_id])
         with closing(self.connect()) as db, db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS datasets (id TEXT PRIMARY KEY, record TEXT NOT NULL);

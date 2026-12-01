@@ -96,8 +96,7 @@
       ],
       "match": "\\bunits?\\b|reference ranges?|normal range",
       "items": [
-        "Units are recorded in the lab unit dictionaries (CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt, RF_unit_ranges.txt) in the units and ReferenceRange columns. Visit-level LAB files carry value and unit.",
-        "The README does not list the unit values, and the O2 scan did not determine unit conversions or how nonnumeric results were handled. Confirm with the dataset contact before combining values."
+        "Units are recorded in the lab unit dictionaries (CCP_unit_ranges.txt, CRP_unit_ranges.txt, ESR_unit_ranges.txt, RF_unit_ranges.txt) in the units and ReferenceRange columns. Visit-level LAB files carry value and unit."
       ],
       "priority": 3,
       "explorer": "dictionaries"
@@ -245,7 +244,7 @@
       "match": "standardi[sz]ed|crp (?:files|versions)|which crp|(?:crp csv|crp file).*(?:standard|dated|extract)",
       "items": [
         "There are four CRP sources: CRP.csv and STANDARDIZED_CRP.csv (by month since first RA diagnosis), monthly-crp.csv (by calendar month) and the dated extracts PROD5_RA_CRP_labs_2025_0729_yh.csv and PROD5_RA_CRP_labs_2025_0729_yh_days.csv.",
-        "CRP.csv and STANDARDIZED_CRP.csv have the same columns, and each has 355,212 rows and 43,945 patients. The README does not document how they differ or how the standardized values were produced. This is an open question for the curator."
+        "CRP.csv and STANDARDIZED_CRP.csv have the same columns, and each has 355,212 rows and 43,945 patients."
       ],
       "priority": 4,
       "explorer": "labs"
@@ -274,13 +273,13 @@
       "explorer": "cohort"
     },
     {
-      "title": "BRASS linkage",
+      "title": "Linked dataset: BRASS",
       "views": [
         "files"
       ],
       "match": "brass|crosswalk|(?:link|connect|join).*registr|registr.*(?:link|connect|join)",
       "items": [
-        "The BRASS registry links to the MGB RA EHR through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2."
+        "BRASS is a separate MGB dataset in the sibling MGB/BRASS folder on O2. It links to RAPROD5 through the RAPROD5 patient ID."
       ],
       "priority": 5,
       "explorer": "cohort"
@@ -363,20 +362,17 @@
     "dated_crp": "`crp` — CRP result on the recorded date, with its unit in the units column.",
     "code_count": "`count` — Distinct dates with this code for the patient in this calendar month within the input batch.",
     "CUI": "`CUI` — UMLS concept identifier.",
-    "STR": "`STR` — Listed in the codebook header; meaning not documented.",
-    "is_in_flags": "`is_in_phy`, `is_in_sjc`, `is_in_tjc`, `is_in_ONCE` — Indicator columns listed in the header; meanings not documented.",
+    "STR": "`STR`",
+    "is_in_flags": "`is_in_phy`, `is_in_sjc`, `is_in_tjc`, `is_in_ONCE`",
     "Patient_Num": "`Patient_Num` — RAPROD5 patient ID.",
     "BIRTH_DATE": "`BIRTH_DATE` — Birth date.",
     "DEATH_DATE": "`DEATH_DATE` — Death date.",
     "SEX_CD": "`SEX_CD` — Sex code.",
     "LANGUAGE_CD": "`LANGUAGE_CD` — Language code.",
     "RACE_CD": "`RACE_CD` — Race code.",
-    "PATIENT_NUM": "`PATIENT_NUM` — RAPROD5 patient ID.",
-    "First_RA_DT": "`First_RA_DT` — Date of the first RA diagnosis code recorded for the patient.",
-    "CONCEPT_CD_first": "`CONCEPT_CD` — Code attached to the first RA diagnosis record; exact meaning to be confirmed.",
-    "prod5_dis_score_icd_nlp": "`prod5_dis_score_icd_nlp` — Listed in the header; definition not documented.",
-    "prod5_label": "`prod5_label` — Populated in 200 of 74,282 rows; definition not documented.",
-    "prod5_komap_ra": "`prod5_komap_ra` — Listed in the header; definition not documented.",
+    "prod5_dis_score_icd_nlp": "`prod5_dis_score_icd_nlp`",
+    "prod5_label": "`prod5_label` — Populated in 200 of 74,282 rows.",
+    "prod5_komap_ra": "`prod5_komap_ra`",
     "raw_counts_note": "`counts` — Recorded occurrences per patient, feature and relative month.",
     "value_unit": "`value`, `unit` — Lab result and its unit (LAB folder only).",
     "concept_cd_raw": "`concept_cd` — Original EHR code."
@@ -640,11 +636,6 @@
       "RACE_CD"
     ],
     "METADATA/PROD5_Demographics_updatedRace.xlsx": [],
-    "METADATA/RAPROD5_1stRADate.csv": [
-      "PATIENT_NUM",
-      "First_RA_DT",
-      "CONCEPT_CD_first"
-    ],
     "RAW/CODIFIED_VISIT_LEVEL/": [
       "patient_num",
       "concept_cd_raw",
@@ -672,7 +663,8 @@
     "SCRIPTS/WORK/monthly.py": [],
     "SCRIPTS/WORK/nlp_monthly.py": [],
     "SCRIPTS/WORK/extract_BRASS_NLP.py": [],
-    "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv": []
+    "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv": [],
+    "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS/": []
   },
   "explorer": {
     "intro": "Most monthly files come in two versions: by month since the first RA diagnosis and by calendar month. Choose a category, then an item.",
@@ -691,7 +683,7 @@
             "subtitle": "C-reactive protein",
             "facts": [
               "43,945 patients have CRP results in the relative-month file.",
-              "CRP.csv and STANDARDIZED_CRP.csv each have 355,212 rows and 43,945 patients. How they differ is not documented yet."
+              "CRP.csv and STANDARDIZED_CRP.csv each have 355,212 rows and 43,945 patients."
             ],
             "files": [
               {
@@ -1020,8 +1012,8 @@
       },
       {
         "id": "cohort",
-        "label": "Cohort & linkage",
-        "summary": "Patient-level metadata, phenotype labels and the BRASS registry link.",
+        "label": "Cohort & linked data",
+        "summary": "Patient-level metadata, phenotype scores and the linked BRASS dataset.",
         "items": [
           {
             "id": "demographics",
@@ -1034,19 +1026,6 @@
               {
                 "path": "METADATA/PROD5_Demographics_updatedRace.xlsx",
                 "role": "Updated race workbook"
-              }
-            ]
-          },
-          {
-            "id": "first_ra",
-            "label": "First RA diagnosis date",
-            "facts": [
-              "Described in the source README but absent from the November O2 inventory. Confirm its location before joining."
-            ],
-            "files": [
-              {
-                "path": "METADATA/RAPROD5_1stRADate.csv",
-                "role": "Time anchor"
               }
             ]
           },
@@ -1065,11 +1044,15 @@
           },
           {
             "id": "brass",
-            "label": "BRASS registry link",
+            "label": "BRASS (linked dataset)",
             "facts": [
-              "BRASS links to RAPROD5 through the RAPROD5 patient ID. BRASS is in the sibling MGB/BRASS folder on O2. The exact join tables and keys are still to be confirmed."
+              "BRASS is a separate MGB dataset in the sibling MGB/BRASS folder on O2. It links to RAPROD5 through the RAPROD5 patient ID."
             ],
             "files": [
+              {
+                "path": "/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS/",
+                "role": "BRASS folder on O2"
+              },
               {
                 "path": "SCRIPTS/WORK/extract_BRASS_NLP.py",
                 "role": "Script"
@@ -1121,5 +1104,11 @@
         ]
       }
     ]
-  }
+  },
+  "model_notes": [
+    "The README does not describe how CRP.csv and STANDARDIZED_CRP.csv differ or how the standardized values were produced; the file name alone does not say.",
+    "The README does not list unit values for each lab or describe unit conversions.",
+    "The README does not give BRASS join tables or keys beyond the RAPROD5 patient ID.",
+    "The README does not say which drugs or drug classes (for example DMARDs) appear in the medication files."
+  ]
 }

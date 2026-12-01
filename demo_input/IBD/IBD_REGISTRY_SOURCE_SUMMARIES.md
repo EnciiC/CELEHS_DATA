@@ -158,5 +158,3 @@ Listed total: 448 entries.
 | Stopped | 39 |
 
 Listed total: 407 entries.
-
-The 12-month MGH response frequencies and legacy week-30 status frequencies were not supplied.

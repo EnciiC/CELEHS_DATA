@@ -72,22 +72,21 @@ Distinct patient IDs within each domain and processing stage, from the O2 profil
 | Medication | 68,991 | 68,251 | 68,251 |
 | Lab | 70,128 | 70,035 | 70,035 |
 
-The four relative-month codified CSVs together contain **74,277 distinct IDs** and **124,383,154 rows**. This is the union of those four files. A count for the full eligible cohort should come from its confirmed roster.
+The four relative-month codified CSVs together contain **74,277 distinct IDs** and **124,383,154 rows**. This is the union of those four files.
 
 ## How do I interpret the columns?
 
 - `patient_num` is the RAPROD5 patient ID. `concept_cd` is the original code. `feature_id` identifies the feature after processing. In processed visit files, the README defines `rollsup=1` as a group code and `rollsup=0` as a raw code. Examples of group vocabularies include PheCode, RxNorm, LOINC and CCS.
-- `days_from_firstRA` is the day offset from the first recorded RA diagnosis. `month_from_firstRA` uses 30-day intervals. Day zero and days 1–30 map to month 1; day 31 maps to month 2; days −30 through −1 map to month −1. The November profile found zero disagreements with this rule among 994,352,984 paired offsets in 176 files. This checks the arithmetic. Some offsets still need date-quality review, including diagnosis month 36,667.
-- `cuis` identifies the NLP concept. Monthly `counts` records the count for the patient, feature and relative month. The documented tables do not establish a common distinct-day or distinct-visit interpretation across domains. For example, the largest observed monthly lab count is 619.
-- Visit-level lab `value` and `unit` are present in the headers. The scan did not determine unit conversions or how nonnumeric results were handled.
+- `days_from_firstRA` is the day offset from the first recorded RA diagnosis. `month_from_firstRA` uses 30-day intervals. Day zero and days 1–30 map to month 1; day 31 maps to month 2; days −30 through −1 map to month −1. The November profile found zero disagreements with this rule among 994,352,984 paired offsets in 176 files. This checks the arithmetic.
+- `cuis` identifies the NLP concept. Monthly `counts` records the count for the patient, feature and relative month. The largest observed monthly lab count is 619.
+- Visit-level lab `value` and `unit` are present in the headers.
 
 ## Supporting files and links
 
 - **Demographics:** `METADATA/PROD5_Demographics.xlsx` and `METADATA/PROD5_Demographics_updatedRace.xlsx`. The source README lists patient ID, birth and death dates, sex, language and race for the original workbook.
-- **Cohort phenotype:** `METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv` has 74,282 rows with `Prod5_Patient_num, prod5_dis_score_icd_nlp, prod5_label, prod5_komap_ra`. Only 200 rows have a nonmissing `prod5_label`. The number of KOMAP-positive patients and meaning of the label require the field definitions.
+- **Cohort phenotype:** `METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv` has 74,282 rows with `Prod5_Patient_num, prod5_dis_score_icd_nlp, prod5_label, prod5_komap_ra`. Only 200 rows have a nonmissing `prod5_label`.
 - **Codebooks:** `METADATA/CODEBOOKS/CODIFIED_CODEBOOK/` contains four domain-specific text files. The source README describes the raw codes, group codes, descriptions and rollup flags. The NLP dictionary in `METADATA/CODEBOOKS/NLP_CODEBOOK/` has columns `CUI, STR, is_in_phy, is_in_sjc, is_in_tjc, is_in_ONCE`.
-- **First RA date:** The README describes `METADATA/RAPROD5_1stRADate.csv` with `PATIENT_NUM, First_RA_DT, CONCEPT_CD`. This filename was absent from the returned inventory. Confirm the current location before using it for a join.
-- **BRASS:** The README identifies a link by RAPROD5 patient ID to `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`. The inventory lists `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`.
+- **Linked dataset (BRASS):** BRASS is a separate MGB dataset at `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`, linked to RAPROD5 by the RAPROD5 patient ID. The RAPROD5 folder includes `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`.
 - **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. Both R scripts are in `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/`. The shared lab-value excerpt counts code dates.
 
 **Sources:** RAPROD5 source README, November 27 O2 inventory, supplied headers, screenshots and calendar aggregation excerpts.

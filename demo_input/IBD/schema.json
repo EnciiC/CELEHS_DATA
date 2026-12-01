@@ -201,8 +201,8 @@
         },
         {
           "name": "modifiedbaronsscore",
-          "meaning": "Recorded modified Baron score. Values and coding have not yet been supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Recorded modified Baron score.",
+          "demo_type": ""
         },
         {
           "name": "hbi",
@@ -246,7 +246,7 @@
         },
         {
           "name": "clinical response at 12 months",
-          "meaning": "Twelve-month response, using the same three supplied categories. Separate 12-month frequencies were not supplied.",
+          "meaning": "Twelve-month response, using the same three supplied categories.",
           "demo_type": "Category"
         },
         {
@@ -286,18 +286,18 @@
         },
         {
           "name": "sex",
-          "meaning": "Sex field; response coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Sex field.",
+          "demo_type": ""
         },
         {
           "name": "hispanicorlatinoorigin",
-          "meaning": "Hispanic/Latino-origin field; response coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Hispanic/Latino-origin field.",
+          "demo_type": ""
         },
         {
           "name": "race",
-          "meaning": "Race field; response coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Race field.",
+          "demo_type": ""
         },
         {
           "name": "ageatdiagnosisa",
@@ -306,388 +306,388 @@
         },
         {
           "name": "locationlpriortofirstsurgery",
-          "meaning": "Disease-location field before first surgery; source coding to be supplied for this file.",
-          "demo_type": "Not supplied"
+          "meaning": "Disease-location field before first surgery.",
+          "demo_type": ""
         },
         {
           "name": "behaviorb",
-          "meaning": "Disease-behavior field; source coding to be supplied for this file.",
-          "demo_type": "Not supplied"
+          "meaning": "Disease-behavior field.",
+          "demo_type": ""
         },
         {
           "name": "extente",
-          "meaning": "Disease-extent field; source coding to be supplied for this file.",
-          "demo_type": "Not supplied"
+          "meaning": "Disease-extent field.",
+          "demo_type": ""
         },
         {
           "name": "dx",
-          "meaning": "Diagnosis: UC, CD and a few IC entries. Definition of IC to be confirmed.",
+          "meaning": "Diagnosis: UC, CD and a few IC entries.",
           "demo_type": "Category"
         },
         {
           "name": "doesthesubjecthaveanyotherimmune",
-          "meaning": "Other immune-condition field; confirm the full question and response coding.",
-          "demo_type": "Not supplied"
+          "meaning": "Other immune-condition field.",
+          "demo_type": ""
         },
         {
           "name": "hasthesubjecteverhadbowelresecti",
-          "meaning": "Bowel-resection-history field; confirm the full question and response coding.",
-          "demo_type": "Not supplied"
+          "meaning": "Bowel-resection-history field.",
+          "demo_type": ""
         },
         {
           "name": "delzicoloralmesalamine",
-          "meaning": "Mesalamine (Delzicol) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mesalamine (Delzicol) medication field.",
+          "demo_type": ""
         },
         {
           "name": "asacolmesalamine",
-          "meaning": "Mesalamine (Asacol) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mesalamine (Asacol) medication field.",
+          "demo_type": ""
         },
         {
           "name": "pentasamesalamine",
-          "meaning": "Mesalamine (Pentasa) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mesalamine (Pentasa) medication field.",
+          "demo_type": ""
         },
         {
           "name": "lialdamesalamine",
-          "meaning": "Mesalamine (Lialda) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mesalamine (Lialda) medication field.",
+          "demo_type": ""
         },
         {
           "name": "aprisomesalamine",
-          "meaning": "Mesalamine (Apriso) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mesalamine (Apriso) medication field.",
+          "demo_type": ""
         },
         {
           "name": "colazalbalsalazide",
-          "meaning": "Balsalazide (Colazal) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Balsalazide (Colazal) medication field.",
+          "demo_type": ""
         },
         {
           "name": "sulfasalazineazulfidine",
-          "meaning": "Sulfasalazine (Azulfidine) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Sulfasalazine (Azulfidine) medication field.",
+          "demo_type": ""
         },
         {
           "name": "dipentumolsalazine",
-          "meaning": "Olsalazine (Dipentum) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Olsalazine (Dipentum) medication field.",
+          "demo_type": ""
         },
         {
           "name": "prednisone",
-          "meaning": "Prednisone medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Prednisone medication field.",
+          "demo_type": ""
         },
         {
           "name": "entocortbudesonide",
-          "meaning": "Budesonide (Entocort) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Budesonide (Entocort) medication field.",
+          "demo_type": ""
         },
         {
           "name": "ucerisbudesonideer",
-          "meaning": "Budesonide ER (Uceris) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Budesonide ER (Uceris) medication field.",
+          "demo_type": ""
         },
         {
           "name": "solumedrolmedrol",
-          "meaning": "Solu-Medrol/Medrol medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Solu-Medrol/Medrol medication field.",
+          "demo_type": ""
         },
         {
           "name": "ivsteroids",
-          "meaning": "Intravenous steroids medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Intravenous steroids medication field.",
+          "demo_type": ""
         },
         {
           "name": "cortenemascortifoamproctofoam",
-          "meaning": "Cortenema/Cortifoam/Proctofoam medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Cortenema/Cortifoam/Proctofoam medication field.",
+          "demo_type": ""
         },
         {
           "name": "azathioprineimuranazasan",
-          "meaning": "Azathioprine (Imuran/Azasan) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Azathioprine (Imuran/Azasan) medication field.",
+          "demo_type": ""
         },
         {
           "name": "methotrexate",
-          "meaning": "Methotrexate medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Methotrexate medication field.",
+          "demo_type": ""
         },
         {
           "name": "mercaptopurinepurinethol6mp",
-          "meaning": "Mercaptopurine (Purinethol/6-MP) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Mercaptopurine (Purinethol/6-MP) medication field.",
+          "demo_type": ""
         },
         {
           "name": "ozanimodzeposia",
-          "meaning": "Ozanimod (Zeposia) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Ozanimod (Zeposia) medication field.",
+          "demo_type": ""
         },
         {
           "name": "xeljanztofacitinib",
-          "meaning": "Tofacitinib (Xeljanz) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Tofacitinib (Xeljanz) medication field.",
+          "demo_type": ""
         },
         {
           "name": "rinvoqupadacitinib",
-          "meaning": "Upadacitinib (Rinvoq) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Upadacitinib (Rinvoq) medication field.",
+          "demo_type": ""
         },
         {
           "name": "remicadeinfliximab",
-          "meaning": "Infliximab (Remicade) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Infliximab (Remicade) medication field.",
+          "demo_type": ""
         },
         {
           "name": "humiraadalimumab",
-          "meaning": "Adalimumab (Humira) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Adalimumab (Humira) medication field.",
+          "demo_type": ""
         },
         {
           "name": "cimziacertalizumab",
-          "meaning": "Cimzia field as named in the source header medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Cimzia field as named in the source header medication field.",
+          "demo_type": ""
         },
         {
           "name": "tysabrinatalizumab",
-          "meaning": "Natalizumab (Tysabri) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Natalizumab (Tysabri) medication field.",
+          "demo_type": ""
         },
         {
           "name": "simponigolimumab",
-          "meaning": "Golimumab (Simponi) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Golimumab (Simponi) medication field.",
+          "demo_type": ""
         },
         {
           "name": "entyviovedolizumab",
-          "meaning": "Vedolizumab (Entyvio) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Vedolizumab (Entyvio) medication field.",
+          "demo_type": ""
         },
         {
           "name": "stelaraustekinumab",
-          "meaning": "Ustekinumab (Stelara) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Ustekinumab (Stelara) medication field.",
+          "demo_type": ""
         },
         {
           "name": "skyrizirisankizumab",
-          "meaning": "Risankizumab (Skyrizi) medication field; response coding and timing to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Risankizumab (Skyrizi) medication field.",
+          "demo_type": ""
         },
         {
           "name": "whatisthesubjectscurrentsmokings",
-          "meaning": "Smoking-status field; confirm the full question and response coding.",
-          "demo_type": "Not supplied"
+          "meaning": "Smoking-status field.",
+          "demo_type": ""
         },
         {
           "name": "heightcm",
-          "meaning": "Height field labeled in centimetres; source value format to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Height field labeled in centimetres.",
+          "demo_type": ""
         },
         {
           "name": "weightkg",
-          "meaning": "Weight field labeled in kilograms; source value format to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Weight field labeled in kilograms.",
+          "demo_type": ""
         },
         {
           "name": "baseline_crp",
-          "meaning": "Baseline C-reactive protein (CRP) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline C-reactive protein (CRP) field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_hct",
-          "meaning": "Baseline Hematocrit field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Hematocrit field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_hgb",
-          "meaning": "Baseline Hemoglobin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Hemoglobin field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_esr",
-          "meaning": "Baseline Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Erythrocyte sedimentation rate (ESR) field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_wbc",
-          "meaning": "Baseline White blood cell count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline White blood cell count field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_plt",
-          "meaning": "Baseline Platelet count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Platelet count field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_alb",
-          "meaning": "Baseline Albumin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Albumin field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_hbi_total",
-          "meaning": "Baseline Harvey-Bradshaw Index (HBI) total field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Harvey-Bradshaw Index (HBI) total field.",
+          "demo_type": ""
         },
         {
           "name": "baseline_sibdq_total",
-          "meaning": "Baseline Short Inflammatory Bowel Disease Questionnaire (SIBDQ) total field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline Short Inflammatory Bowel Disease Questionnaire (SIBDQ) total field.",
+          "demo_type": ""
         },
         {
           "name": "week14_crp",
-          "meaning": "Week 14 C-reactive protein (CRP) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 C-reactive protein (CRP) field.",
+          "demo_type": ""
         },
         {
           "name": "week14_hct",
-          "meaning": "Week 14 Hematocrit field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Hematocrit field.",
+          "demo_type": ""
         },
         {
           "name": "week14_hgb",
-          "meaning": "Week 14 Hemoglobin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Hemoglobin field.",
+          "demo_type": ""
         },
         {
           "name": "week14_esr",
-          "meaning": "Week 14 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Erythrocyte sedimentation rate (ESR) field.",
+          "demo_type": ""
         },
         {
           "name": "week14_wbc",
-          "meaning": "Week 14 White blood cell count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 White blood cell count field.",
+          "demo_type": ""
         },
         {
           "name": "week14_plt",
-          "meaning": "Week 14 Platelet count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Platelet count field.",
+          "demo_type": ""
         },
         {
           "name": "week14_alb",
-          "meaning": "Week 14 Albumin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Albumin field.",
+          "demo_type": ""
         },
         {
           "name": "week14_hbi_total",
-          "meaning": "Week 14 Harvey-Bradshaw Index (HBI) total field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Harvey-Bradshaw Index (HBI) total field.",
+          "demo_type": ""
         },
         {
           "name": "week14_sccai_total",
-          "meaning": "Week 14 Simple Clinical Colitis Activity Index (SCCAI) total field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Simple Clinical Colitis Activity Index (SCCAI) total field.",
+          "demo_type": ""
         },
         {
           "name": "week14_sibdq",
-          "meaning": "Week 14 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 14 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field.",
+          "demo_type": ""
         },
         {
           "name": "week30_crp",
-          "meaning": "Week 30 C-reactive protein (CRP) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 C-reactive protein (CRP) field.",
+          "demo_type": ""
         },
         {
           "name": "week30_hct",
-          "meaning": "Week 30 Hematocrit field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Hematocrit field.",
+          "demo_type": ""
         },
         {
           "name": "week30_hgb",
-          "meaning": "Week 30 Hemoglobin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Hemoglobin field.",
+          "demo_type": ""
         },
         {
           "name": "week30_esr",
-          "meaning": "Week 30 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Erythrocyte sedimentation rate (ESR) field.",
+          "demo_type": ""
         },
         {
           "name": "week30_wbc",
-          "meaning": "Week 30 White blood cell count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 White blood cell count field.",
+          "demo_type": ""
         },
         {
           "name": "week30_plt",
-          "meaning": "Week 30 Platelet count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Platelet count field.",
+          "demo_type": ""
         },
         {
           "name": "week30_alb",
-          "meaning": "Week 30 Albumin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Albumin field.",
+          "demo_type": ""
         },
         {
           "name": "week30_hbi",
-          "meaning": "Week 30 Harvey-Bradshaw Index (HBI) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Harvey-Bradshaw Index (HBI) field.",
+          "demo_type": ""
         },
         {
           "name": "week30_sccai",
-          "meaning": "Week 30 Simple Clinical Colitis Activity Index (SCCAI) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Simple Clinical Colitis Activity Index (SCCAI) field.",
+          "demo_type": ""
         },
         {
           "name": "week30_sibdq",
-          "meaning": "Week 30 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 30 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field.",
+          "demo_type": ""
         },
         {
           "name": "week54_crp",
-          "meaning": "Week 54 C-reactive protein (CRP) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 C-reactive protein (CRP) field.",
+          "demo_type": ""
         },
         {
           "name": "week54_hct",
-          "meaning": "Week 54 Hematocrit field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Hematocrit field.",
+          "demo_type": ""
         },
         {
           "name": "week54_hgb",
-          "meaning": "Week 54 Hemoglobin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Hemoglobin field.",
+          "demo_type": ""
         },
         {
           "name": "week54_esr",
-          "meaning": "Week 54 Erythrocyte sedimentation rate (ESR) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Erythrocyte sedimentation rate (ESR) field.",
+          "demo_type": ""
         },
         {
           "name": "week54_wbc",
-          "meaning": "Week 54 White blood cell count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 White blood cell count field.",
+          "demo_type": ""
         },
         {
           "name": "week54_plt",
-          "meaning": "Week 54 Platelet count field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Platelet count field.",
+          "demo_type": ""
         },
         {
           "name": "week54_alb",
-          "meaning": "Week 54 Albumin field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Albumin field.",
+          "demo_type": ""
         },
         {
           "name": "week54_hbi",
-          "meaning": "Week 54 Harvey-Bradshaw Index (HBI) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Harvey-Bradshaw Index (HBI) field.",
+          "demo_type": ""
         },
         {
           "name": "week54_sccai",
-          "meaning": "Week 54 Simple Clinical Colitis Activity Index (SCCAI) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Simple Clinical Colitis Activity Index (SCCAI) field.",
+          "demo_type": ""
         },
         {
           "name": "week54_sibdq",
-          "meaning": "Week 54 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field; units or score coding to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Week 54 Short Inflammatory Bowel Disease Questionnaire (SIBDQ) field.",
+          "demo_type": ""
         },
         {
           "name": "bmi_bl",
-          "meaning": "Baseline BMI field; calculation and source value format to be supplied.",
-          "demo_type": "Numeric format not supplied"
+          "meaning": "Baseline BMI field.",
+          "demo_type": ""
         },
         {
           "name": "wk14_remis",
@@ -696,8 +696,8 @@
         },
         {
           "name": "wk30_remis",
-          "meaning": "Week-30 registry clinical-status field; categories were not supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Week-30 registry clinical-status field.",
+          "demo_type": ""
         },
         {
           "name": "wk52_remis",
@@ -706,33 +706,33 @@
         },
         {
           "name": "endo_date",
-          "meaning": "Endoscopy-date field; exact source representation to be supplied.",
-          "demo_type": "Date format not supplied"
+          "meaning": "Endoscopy-date field.",
+          "demo_type": ""
         },
         {
           "name": "crohns",
-          "meaning": "Crohn-related field; exact definition and coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Crohn-related field.",
+          "demo_type": ""
         },
         {
           "name": "week14_composite",
-          "meaning": "Week-14 composite-outcome field; definition and coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Week-14 composite-outcome field.",
+          "demo_type": ""
         },
         {
           "name": "week52_composite",
-          "meaning": "Week-52 composite-outcome field; definition and coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Week-52 composite-outcome field.",
+          "demo_type": ""
         },
         {
           "name": "week30_composite",
-          "meaning": "Week-30 composite-outcome field; definition and coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Week-30 composite-outcome field.",
+          "demo_type": ""
         },
         {
           "name": "endo_remission",
-          "meaning": "Endoscopic-remission field; cutoff and coding to be supplied.",
-          "demo_type": "Not supplied"
+          "meaning": "Endoscopic-remission field.",
+          "demo_type": ""
         }
       ]
     },
@@ -763,27 +763,27 @@
         },
         {
           "name": "low",
-          "meaning": "Field named low in the output. Its definition and type are pending.",
-          "demo_type": "Pending"
+          "meaning": "Field named low in the output.",
+          "demo_type": ""
         },
         {
           "name": "high",
-          "meaning": "Field named high in the output. Its definition and type are pending.",
-          "demo_type": "Pending"
+          "meaning": "Field named high in the output.",
+          "demo_type": ""
         },
         {
           "name": "binary_low",
-          "meaning": "High or low label from the field named low. The rule is pending.",
+          "meaning": "High or low label from the field named low.",
           "demo_type": "Category"
         },
         {
           "name": "binary_high",
-          "meaning": "High or low label from the field named high. The rule is pending.",
+          "meaning": "High or low label from the field named high.",
           "demo_type": "Category"
         },
         {
           "name": "flagged",
-          "meaning": "TRUE or FALSE flag. The condition that triggers it is pending.",
+          "meaning": "TRUE or FALSE flag.",
           "demo_type": "Boolean"
         },
         {

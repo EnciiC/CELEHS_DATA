@@ -83,7 +83,8 @@ function fieldRows(columns) {
   return columns.map(note => {
     const [head, ...rest] = note.split(' — ');
     const names = [...head.matchAll(/`([^`]+)`/g)].map(m => m[1]);
-    return names.length && rest.length ? {Column:names.join(', '), Meaning:rest.join(' — ')} : {Column:'(no header)', Meaning:note};
+    if (names.length) return {Column:names.join(', '), Meaning:rest.join(' — ')};
+    return {Column:'(no header)', Meaning:note};
   });
 }
 function explorerFile(file) {
@@ -94,7 +95,13 @@ function explorerFile(file) {
   const body = el('div', null, 'path-body');
   body.append(el('code', file.path, 'source-location'),
     smallButton('Copy path', () => navigator.clipboard.writeText(file.path).then(() => toast('Path copied')).catch(() => toast('Select and copy the path'))));
-  if (file.columns.length) body.append(table(['Column','Meaning'], fieldRows(file.columns), 'field-table'));
+  const rows = fieldRows(file.columns);
+  if (rows.length && rows.every(r => !r.Meaning)) {
+    // Only names are documented: show them as a compact list rather than a table with an empty column.
+    const names = el('div', null, 'column-list');
+    for (const r of rows) for (const name of r.Column.split(', ')) names.append(el('code', name, 'column-name'), document.createTextNode(' '));
+    body.append(names);
+  } else if (rows.length) body.append(table(['Column','Meaning'], rows, 'field-table'));
   else body.append(el('p', file.is_folder ? 'Folder. Column details are listed under the item description when documented.' : 'Columns are not documented for this file.', 'note'));
   row.append(disclosure(file.columns.length ? `Path and ${file.columns.length} columns` : 'Path', body, 'path-disclosure'));
   return row;
@@ -110,7 +117,7 @@ function explorerItemCard(item) {
     for (const fact of item.facts) {const li = el('li'); appendInline(li, fact); facts.append(li);}
     card.append(facts);
   }
-  card.append(el('h4', item.files.length > 1 ? 'Files' : 'File', 'explorer-subhead'));
+  if (item.files.length) card.append(el('h4', item.files.length > 1 ? 'Files' : 'File', 'explorer-subhead'));
   for (const file of item.files) card.append(explorerFile(file));
   if (item.dictionary) card.append(el('h4', 'Units and reference ranges', 'explorer-subhead'), explorerFile(item.dictionary));
   return card;
@@ -133,7 +140,7 @@ function guideExplorer(tree, startCategory = null, startItem = null) {
     items.replaceChildren(...category.items.map(item => {
       const b = smallButton(item.label, () => openItem(category, item), ''); b.dataset.item = item.id; return b;
     }));
-    const item = category.items.find(i => i.id === itemId);
+    const item = category.items.find(i => i.id === itemId) || (category.items.length === 1 ? category.items[0] : null);
     if (item) openItem(category, item);
     else area.replaceChildren(el('p', 'Choose an item to see its files, paths and columns.', 'note explorer-hint'));
   }

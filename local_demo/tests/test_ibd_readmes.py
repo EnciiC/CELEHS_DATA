@@ -184,7 +184,9 @@ def test_router_receives_new_facts_and_unknown_lab_is_not_forced(client):
     assert 'IBD:lab_columns' in evidence and 'IBD:project_aim_5' in evidence
     assert any(f['category'] == 'lab' for f in context['evidence'])
     assert not direct_document_request('Do IBD patients have troponin measurements?', catalog.records)
-    assert any(f['source']['kind'] == 'ibd_project' for f in catalog.retrieve_original('IBD registry remission', ['IBD']))
+    # The MAJOR project's registry-outcome work must be reachable (directly or as quoted in the registry README).
+    assert any(f['source']['kind'] == 'ibd_project' or 'MAJOR IBD Project README' in f['text']
+               for f in catalog.retrieve_original('IBD registry remission', ['IBD']))
 
 
 def test_lab_query_does_not_turn_upmc_ibd_into_a_documented_cohort(client):

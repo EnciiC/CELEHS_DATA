@@ -8,7 +8,7 @@ The endoscopy scoring agent has a documented output managed by Thomas Charlon. T
 
 **Managed by:** Thomas Charlon.
 
-The CSV contains endoscopy dates, scores, high/low labels and a flag. The related registry resource is **PRISM endoscopy scores**, which also includes endoscopy dates, SES-CD and modified Baron scores. The agent uses `EMPI`; the PRISM workbook uses `patient_num`. Confirm the identifier mapping, date matching and handling of multiple procedures before comparing scores across files.
+The CSV contains endoscopy dates, scores, high/low labels and a flag. The related registry resource is **PRISM endoscopy scores**, which also includes endoscopy dates, SES-CD and modified Baron scores. The agent uses `EMPI`; the PRISM workbook uses `patient_num`.
 
 | Column | Meaning | Type |
 | --- | --- | --- |
@@ -16,11 +16,11 @@ The CSV contains endoscopy dates, scores, high/low labels and a flag. The relate
 | `dateofendoscopy` | Endoscopy date in yyyy-mm-dd format. | Date |
 | `sescd` | Simple Endoscopic Score for Crohn’s Disease (SES-CD). Observed values range from 0 to 49. | Integer or blank |
 | `binary_sescd` | High or low label for SES-CD. | Category or blank |
-| `low` | Field named low in the output. Its definition and type are pending. | Pending |
-| `high` | Field named high in the output. Its definition and type are pending. | Pending |
-| `binary_low` | High or low label from the field named low. The rule is pending. | Category |
-| `binary_high` | High or low label from the field named high. The rule is pending. | Category |
-| `flagged` | TRUE or FALSE flag. The condition that triggers it is pending. | Boolean |
+| `low` | Field named low in the output. |  |
+| `high` | Field named high in the output. |  |
+| `binary_low` | High or low label from the field named low. | Category |
+| `binary_high` | High or low label from the field named high. | Category |
+| `flagged` | TRUE or FALSE flag. | Boolean |
 | `modifiedbaronsscore` | Modified Baron endoscopy score. Observed scores are 0, 1, 2 and 3. | Integer or blank |
 | `binary_mbs` | High or low label for the modified Baron score. | Category or blank |
 
@@ -51,4 +51,4 @@ This agent’s related registry files are the **MGH treatment-response registry*
 
 ## Synthetic examples
 
-The sample contains 100 generated rows with the same 11 columns. It shows file structure. The `low` and `high` fields are blank while their definitions are pending. The binary labels and flags are illustrative values.
+The sample contains 100 generated rows with the same 11 columns. It shows file structure. The binary labels and flags are illustrative values.

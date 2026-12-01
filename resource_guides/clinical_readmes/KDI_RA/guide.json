@@ -2,19 +2,19 @@
   "overview": "Clinical notes from the MVP note pool and DAS_agent results for a KOMAP-positive rheumatoid arthritis cohort on KDI.",
   "locations": [
     {
-      "label": "JSON notes",
+      "label": "Notes (JSON)",
       "kind": "data",
-      "value": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive"
+      "value": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive/"
     },
     {
-      "label": "Parquet notes",
+      "label": "Notes (Parquet)",
       "kind": "data",
-      "value": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive_parquet"
+      "value": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive_parquet/"
     },
     {
       "label": "Agent output",
       "kind": "data",
-      "value": "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output"
+      "value": "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/"
     }
   ],
   "sections": [
@@ -27,7 +27,20 @@
       ],
       "match": "cohort|patients|how many notes|coverage|date range|komap|ppv",
       "items": [
-        "1,987 KOMAP-positive RA patients and about 3.5 million notes, with coverage through September 30, 2024. The reported 90% positive predictive value (PPV) refers to patient selection. Austin records the selection rule as “cutoff - 1.387 ppv90%”. Confirm the sign and comparison rule with Austin before reproducing the cohort."
+        "1,987 KOMAP-positive RA patients and about 3.5 million notes, with coverage through September 30, 2024. The selection rule is recorded as “cutoff - 1.387 ppv90%”; the 90% positive predictive value refers to patient selection."
+      ],
+      "explorer": "cohort"
+    },
+    {
+      "title": "Getting started",
+      "views": [
+        "start"
+      ],
+      "match": "get started|getting started|how (?:do|should) i start|where (?:do|should) i start",
+      "items": [
+        "KDI access is required.",
+        "The notes are on KDI in JSON and Parquet folders, 30 patients per file. The agent output is in tags.csv and results.csv.",
+        "Link results.csv to the notes with TiuDocumentSID. The Code tab shows how to read a Parquet file in Python."
       ]
     },
     {
@@ -40,7 +53,8 @@
       "items": [
         "The source note pool was stored in Snappy-compressed Parquet. The prepared JSON and Parquet files group 30 patients per file.",
         "Documented fields are MVPCore_ID, TiuDocumentSID, EpisodeBeginDateTime and ScrubbedText."
-      ]
+      ],
+      "explorer": "notes"
     },
     {
       "title": "Agent output files",
@@ -52,7 +66,8 @@
       "items": [
         "tags.csv records whether a note is informative or non-informative. results.csv lists existing_DAS_score, calculated_das_score, calculated_das_category, TiuDocumentSID and evidences.",
         "Match TiuDocumentSID in results.csv to TiuDocumentSID in the notes to find the source document."
-      ]
+      ],
+      "explorer": "agent"
     },
     {
       "title": "Disease activity scores",
@@ -62,9 +77,10 @@
       "match": "extract|calculat|score|categor|remission|moderate|disease activity|das cutoffs?",
       "items": [
         "existing_DAS_score is a score recorded in the note. calculated_das_score is calculated from the note when the required information is available.",
-        "As clarified in the project discussion, an informative note can receive a calculated_das_category even when calculated_das_score is blank.",
-        "The boundaries are 2.5 between remission and low, 3.2 between low and moderate, and 5.1 between moderate and high. Austin’s README does not specify which category includes a score exactly at a boundary."
-      ]
+        "An informative note can receive a calculated_das_category even when calculated_das_score is blank.",
+        "DAS categories are high, moderate, low and remission, with boundaries at 5.1, 3.2 and 2.5."
+      ],
+      "explorer": "agent"
     },
     {
       "title": "Chart review",
@@ -73,8 +89,9 @@
       ],
       "match": "validat|chart review|performance|accuracy|checked",
       "items": [
-        "Agent results were compared with human chart review on 187 notes. The README gives no numerical performance estimate."
-      ]
+        "Agent results were compared with human chart review on 187 notes."
+      ],
+      "explorer": "agent"
     },
     {
       "title": "Access",
@@ -88,14 +105,24 @@
       ]
     },
     {
+      "title": "Contact",
+      "views": [
+        "access"
+      ],
+      "match": "contact|who (?:wrote|maintains|made)|curator|austin",
+      "items": [
+        "Tianrun (Austin) Cai is the README curator."
+      ]
+    },
+    {
       "title": "Reading a file",
       "views": [
-        "start",
         "code"
       ],
       "match": "python|read a file|open a file",
       "items": [
-        "Use pyarrow.parquet.read_table to select columns from a Parquet file, then call to_pandas(). The README includes a separate pandas example for writing a Parquet file."
+        "Read selected columns from a Parquet file with pyarrow, then convert to pandas (example from the README):\n```python\nimport pyarrow.parquet as pq\ntable = pq.read_table(\"data.parquet\", columns=[\"col1\", \"col2\"])\ndf = table.to_pandas()\n```",
+        "Install pyarrow first with `pip install pyarrow`."
       ]
     }
   ],
@@ -108,5 +135,127 @@
     "calculated_das_score",
     "calculated_das_category",
     "evidences"
+  ],
+  "field_notes": {
+    "MVPCore_ID": "`MVPCore_ID`",
+    "EpisodeBeginDateTime": "`EpisodeBeginDateTime`",
+    "ScrubbedText": "`ScrubbedText`",
+    "TiuDocumentSID": "`TiuDocumentSID` — Note ID; matches TiuDocumentSID in results.csv.",
+    "existing_DAS_score": "`existing_DAS_score` — DAS score recorded in the note.",
+    "calculated_das_score": "`calculated_das_score` — DAS score calculated from the note when the required information is available.",
+    "calculated_das_category": "`calculated_das_category` — High, moderate, low or remission (boundaries 5.1, 3.2 and 2.5).",
+    "evidences": "`evidences`",
+    "informativeness": "Whether each note is informative or non-informative."
+  },
+  "file_columns": {
+    "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive/": [
+      "MVPCore_ID",
+      "TiuDocumentSID",
+      "EpisodeBeginDateTime",
+      "ScrubbedText"
+    ],
+    "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive_parquet/": [
+      "MVPCore_ID",
+      "TiuDocumentSID",
+      "EpisodeBeginDateTime",
+      "ScrubbedText"
+    ],
+    "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/tags.csv": [
+      "informativeness"
+    ],
+    "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/results.csv": [
+      "existing_DAS_score",
+      "calculated_das_score",
+      "calculated_das_category",
+      "TiuDocumentSID",
+      "evidences"
+    ]
+  },
+  "explorer": {
+    "intro": "Choose a category, then an item to see its location and fields.",
+    "categories": [
+      {
+        "id": "cohort",
+        "label": "Cohort",
+        "summary": "KOMAP-positive rheumatoid arthritis patients from the MVP note pool.",
+        "items": [
+          {
+            "id": "cohort",
+            "label": "KOMAP-positive RA cohort",
+            "facts": [
+              "1,987 patients and about 3.5 million notes.",
+              "Coverage through September 30, 2024.",
+              "Selection rule recorded as “cutoff - 1.387 ppv90%”."
+            ],
+            "files": []
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "label": "Clinical notes",
+        "summary": "Notes prepared for the DAS agent, 30 patients per file.",
+        "items": [
+          {
+            "id": "notes",
+            "label": "Notes for the agent",
+            "facts": [
+              "Extracted from the MVP note pool (Parquet, Snappy compression)."
+            ],
+            "files": [
+              {
+                "path": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive_parquet/",
+                "role": "Parquet files"
+              },
+              {
+                "path": "/scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive/",
+                "role": "JSON files"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "agent",
+        "label": "DAS agent output",
+        "summary": "Note informativeness and disease activity scores from the DAS agent.",
+        "facts": [
+          "Agent results were compared with human chart review on 187 notes."
+        ],
+        "items": [
+          {
+            "id": "results",
+            "label": "Disease activity results",
+            "facts": [
+              "Scores come from two sources: extracted from the note, or calculated from the note with the DAS formula.",
+              "Categories: high, moderate, low, remission (boundaries 5.1, 3.2, 2.5)."
+            ],
+            "files": [
+              {
+                "path": "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/results.csv",
+                "role": "Scores and categories"
+              }
+            ]
+          },
+          {
+            "id": "tags",
+            "label": "Note informativeness",
+            "facts": [
+              "Whether each note is informative or non-informative."
+            ],
+            "files": [
+              {
+                "path": "/mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output/tags.csv",
+                "role": "Informativeness tags"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "model_notes": [
+    "The README does not say which DAS category includes a score exactly at a boundary.",
+    "The README does not give a numerical result from the 187-note chart review."
   ]
 }

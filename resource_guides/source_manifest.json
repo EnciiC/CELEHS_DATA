@@ -152,8 +152,8 @@
       "original_filename": "MGB Biobank Data Documentation and Summary.md",
       "source_document": "MGB Biobank Data Documentation and Summary.docx",
       "snapshot": "clinical_readmes/MGB_BIOBANK/README_original.md",
-      "sha256": "b49a04d42be364c36df32846c3f45c8e4ffeb9e82d33d5301cc6b26a7b79a68d",
-      "bytes": 2108,
+      "sha256": "dc98e7d27944737f5b00ff0c1136053d2edc6df37179c798a860f383de18ffcd",
+      "bytes": 2056,
       "readme_contact": "SM Sweet",
       "source_document_date": "2026-09",
       "snapshot_date": "2026-11-22"
@@ -163,8 +163,8 @@
       "original_filename": "KDI RA data documentation.md",
       "source_document": "KDI RA data documentation .docx",
       "snapshot": "clinical_readmes/KDI_RA/README_original.md",
-      "sha256": "32887d5d3e38ef599f9061a945cfb7c2bed5022707a0d7dca34b599c6210c420",
-      "bytes": 2791,
+      "sha256": "a1e04433ace865a3f4265f3fa127ad75f3b0bc88758fc816b4aeb8ab9115424d",
+      "bytes": 2099,
       "readme_contact": "Tianrun (Austin) Cai",
       "source_document_date": null,
       "snapshot_date": "2026-11-22"
@@ -173,8 +173,8 @@
       "id": "MGB_RAPROD5",
       "original_filename": "MGB RAPROD5 resource guide.md",
       "snapshot": "clinical_readmes/MGB_RAPROD5/README_original.md",
-      "sha256": "4178f66f0181aa5e49e2b39d86759dff6fad15a03e879d084cdb640eb53455e2",
-      "bytes": 9088,
+      "sha256": "0f423ca4c1d1bec9af707b559a7494ef38c1dabfada5bcde0f68158b2e502aa3",
+      "bytes": 8452,
       "readme_contact": "Enci Cai",
       "source_document_date": null,
       "snapshot_date": "2026-11-30"

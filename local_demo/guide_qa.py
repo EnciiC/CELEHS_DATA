@@ -47,6 +47,7 @@ Return only a JSON object: {"sentences":[{"text":"...","kind":"fact|advice|cavea
 
 IDEAS_SYSTEM = """Suggest up to two concise research ideas that documented lab data could support.
 Use only the supplied documentation for facts about the data and cite only supplied file keys.
+Name files only in the files field, not in the question, approach or check text.
 Each idea's predictors and outcome must be measurable with the cited files; do not rely on data the
 documentation does not describe (for example imaging or registry outcomes that are not listed).
 State uncertain linkage, units or definitions as something to check. Describe associations.
@@ -75,6 +76,15 @@ TIME_SPAN = re.compile(r'(?:\s*(?:[-–—]|to|and|or)\s*\d+)?\s*-?\s*(?:days?|w
 # "months 13–36", "month 12", "month_from_firstRA = 1" — a time unit before the number.
 UNIT_BEFORE = re.compile(r'(?:\b(?:days?|weeks?|months?|years?)|month_from_firstRA\s*[=<>]*)\s*(?:\d{1,3}\s*(?:[-–—]|to|and|or)\s*)?$', re.I)
 HYPHENS = str.maketrans({'‐': '-', '‑': '-', '‒': '-', ' ': ' ', ' ': ' '})
+RESEARCH_WORDS = set('''does do is are can could higher lower high low elevated elevation elevations levels level risk risks
+associated association associations predict predicts predicting predicted predictor predictors subsequent subsequently
+increase increased increases decrease decreased decreases change changes changing trajectory trajectories presence
+absence initiation initiate start starting during after before within among between patients patient cohort group
+groups compared versus differ differs difference differences frequency frequent rate rates count counts number
+greater fewer more less over time early later first year years month months week weeks period baseline outcome
+outcomes exposure exposures measure measures measured value values mean median relationship related relate linked
+cumulative total overall average proportion proportions incidence prevalence onset duration follow followup sustained
+persistent repeated rising falling peak trend trends pattern patterns'''.split())
 COMMON_WORDS = set('''this that these those with from into onto have has had will would could should there their them they
 then than also each such which what when where your yours about after before between both either every first last most
 more some other only same very just like used uses using usable given gives give contain contains containing include includes
@@ -137,18 +147,22 @@ def resource_documentation(entry, prefix=''):
             docs.append((prefix + section['title'], ' '.join(section['items'])))
         for category in (guide.get('explorer') or {}).get('categories', []):
             for item in category['items']:
-                files = '; '.join(f"{f['role']}: {f['path']}" for f in item['files'])
-                dictionary = item.get('dictionary')
-                if dictionary:
-                    files += f"; {dictionary['role']}: {dictionary['path']}"
-                # file_columns holds field-note keys (e.g. dated_crp); show the real column names from the notes.
                 notes = guide['field_notes']
-                columns = list(dict.fromkeys(name for f in item['files'] for key in guide['file_columns'].get(f['path'], [])
-                                             for name in (re.findall(r'`([^`]+)`', notes.get(key, '').split(' — ')[0])
-                                                          or [key])))
+
+                def described(f):
+                    # Each file with its own columns (file_columns holds note keys such as dated_crp; use the real names).
+                    names = [name for key in guide['file_columns'].get(f['path'], [])
+                             for name in (re.findall(r'`([^`]+)`', notes.get(key, '').split(' — ')[0]) or [key])]
+                    return f"{f['role']}: {f['path']}" + (f" (columns: {', '.join(names)})" if names else '')
+                entries = [described(f) for f in item['files']]
+                if item.get('dictionary'):
+                    entries.append(described(item['dictionary']))
                 docs.append((f"{prefix}{category['label']} › {item['label']}",
-                             ' '.join([*item.get('facts', []), 'Files: ' + files,
-                                       'Columns: ' + ', '.join(columns) if columns else '']).strip()))
+                             ' '.join([*item.get('facts', []), ('Files: ' + '; '.join(entries)) if entries else '']).strip()))
+        if guide.get('model_notes'):
+            # What the README does not describe: sent to the model so it says so instead of guessing,
+            # but never shown on the browse pages.
+            docs.append((prefix + 'Not described in the README', ' '.join(guide['model_notes'])))
         if guide.get('field_notes'):
             # Column meanings once, not repeated under every file.
             docs.append((prefix + 'Column definitions', ' '.join(guide['field_notes'].values())))
@@ -347,6 +361,16 @@ async def ask_model(agent, subject, docs, query, history, focus_ids, file_keys=(
         if ideas_mode:
             if not isinstance(result['ideas'], list) or not result['ideas']:
                 raise ValueError('No ideas')
+            # An idea's question must be measurable with the documented data: its key terms come from the
+            # documentation, the user's own words or general research vocabulary (no "radiographic progression").
+            squash = lambda t: set(re.sub(r'[^a-z0-9_]+', ' ', plain_text(t).lower()).split())
+            known = squash(source_text) | squash(asked) | COMMON_WORDS | RESEARCH_WORDS
+            def documented_word(w):  # plural forms count: diagnoses -> diagnosis, codes -> code
+                return w in known or w.rstrip('s') in known or (w.endswith('es') and w[:-2] + 'is' in known)
+            result['ideas'] = [i for i in result['ideas']
+                               if all(documented_word(w) for w in squash(i['question']) if len(w) > 3)]
+            if not result['ideas']:
+                raise ValueError('Unsupported idea outcome')
             for idea in result['ideas']:
                 texts += [idea['question'], idea['approach'], idea['check']]
                 if any(f not in keys for f in idea['files']):

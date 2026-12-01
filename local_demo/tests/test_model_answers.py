@@ -44,7 +44,7 @@ def test_files_are_grouped_by_category_and_item(client):
     tree = next(b['explorer'] for b in record['views']['files'] if b['kind'] == 'explorer')
     labels = [c['label'] for c in tree['categories']]
     assert labels == ['Labs', 'Codified EHR', 'NLP', 'Visit-level records', 'Codebooks & dictionaries',
-                      'Cohort & linkage', 'Scripts']
+                      'Cohort & linked data', 'Scripts']
     labs = tree['categories'][0]
     assert [i['label'] for i in labs['items']] == ['CRP', 'ESR', 'CCP', 'RF']
     ccp = labs['items'][2]
@@ -101,7 +101,7 @@ def test_followups_stay_with_the_resource(client):
     inside = chat(client, 'What is in it?', ['MGB_RAPROD5'], selection)
     assert inside['intent'] == 'resource_overview' and inside['intro'].startswith('MGB RAPROD5 contains')
     versions = chat(client, 'Which CRP file versions are there?', ['MGB_RAPROD5'], selection)
-    assert 'does not document how they differ' in versions['answer']
+    assert 'same columns' in versions['answer'] and 'curator' not in versions['answer']
 
 
 def test_limitations_list_documented_caveats(client):
@@ -137,7 +137,7 @@ def test_one_model_attempt_per_question(catalog):
     result = ask_agent(agent, 'What is the difference between CRP.csv and STANDARDIZED_CRP.csv?', ['MGB_RAPROD5'],
                        {'kind': 'resource', 'id': 'MGB_RAPROD5'})
     assert len(calls) == 1
-    assert 'does not document how they differ' in result['answer'] and result['warning']
+    assert 'same columns' in result['answer'] and result['warning']
 
 
 def test_chat_accepts_bounded_history(client):

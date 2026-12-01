@@ -40,7 +40,7 @@
     },
     {
       "Column": "clinical response at 12 months",
-      "Meaning": "Twelve-month response, using the same three supplied categories. Separate 12-month frequencies were not supplied.",
+      "Meaning": "Twelve-month response, using the same three supplied categories.",
       "Type": "Category"
     },
     {

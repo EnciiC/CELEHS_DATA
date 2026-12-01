@@ -58,8 +58,8 @@
     },
     {
       "Column": "modifiedbaronsscore",
-      "Meaning": "Recorded modified Baron score. Values and coding have not yet been supplied.",
-      "Type": "Not supplied"
+      "Meaning": "Recorded modified Baron score.",
+      "Type": ""
     },
     {
       "Column": "hbi",

@@ -124,7 +124,9 @@ def test_access_guide_and_workbench_open_questions_are_source_based(client):
     assert result['intent']=='resource_start'
     assert 'authorized research account' in result['answer']
     result=ask(client,'What remains unresolved for All of Us?')
-    assert 'billing' in result['answer'] and 'successor' in result['answer']
+    assert [r['id'] for r in result['resources']]==['ZX_AOU']
+    # Unresolved hand-off items stay in the README but are not shown on the website.
+    assert 'billing' not in result['answer'] and 'successor' not in result['answer']
 
 
 @pytest.mark.parametrize('query,previous,expected',[
@@ -188,7 +190,7 @@ def test_distinct_matrix_sources_and_ancestry_scope(client):
     assert 'Keep in mind' not in result['answer']
     result=ask(client,'Which files and ancestries are included in MVP multi-ancestry data?')
     assert 'AFR, AMR, EAS, and EUR' in result['answer']
-    assert 'every preserved CRAFT runtime' in result['answer']
+    assert 'every preserved CRAFT runtime' not in result['answer']  # an unproven-scope note, not shown
 
 
 def test_public_reference_is_distinct_from_collaborator_export(client):
@@ -232,7 +234,7 @@ def test_followups_keep_external_resource_and_allow_new_named_resource(client):
     assert [r['id'] for r in result['resources']]==['ZX_PRIMEKG']
     result=ask(client,'What remains unresolved?', ['ZX_AOU'])
     assert [r['id'] for r in result['resources']]==['ZX_AOU']
-    assert 'successor' in result['answer']
+    assert 'successor' not in result['answer']
     result=ask(client,'What access requirements apply to All of Us access guide?')
     assert result['intent']=='resource_access'
     assert 'authorized' in result['answer']
@@ -345,8 +347,9 @@ def test_access_and_start_content_remain_excerpts_of_the_original(client):
                     if block.get('text'):assert block['text'] in entry['original']
                     continue
                 for row in block['items']:
-                    # Files-and-contents excerpts may remove byte-size text for readability.
-                    if view!='files': assert row in entry['original']
+                    # Files-and-contents excerpts may remove byte-size text for readability; How to start may point
+                    # to the Code tab instead of repeating a command.
+                    if view!='files' and row!='The exact command is under Code.': assert row in entry['original']
     for resource_id in ['ZX_RELATIONS','ZX_FAVOR_GENE']:
         result=ask(client,'What access requirements apply to '+library.entries[resource_id]['label']+'?')
         assert all(row in library.entries[resource_id]['original'] for row in result['resources'][0]['blocks'][0]['items'])

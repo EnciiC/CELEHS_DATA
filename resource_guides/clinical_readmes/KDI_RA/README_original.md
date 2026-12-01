@@ -2,25 +2,17 @@ Dataset and Contact
 
 Dataset name KDI RA
 
-Brief description
-
-README curator and email  Tianrun(Austin) Cai
-
-Date updated
+README curator  Tianrun(Austin) Cai
 
 Storage platform  KDI
 
 Patients and date coverage
 
-Who is included and how were they selected [Give the starting population, RA code rule, phenotype method and cutoff, and any later filters]
-
 |  | Value | What is counted |
 | --- | --- | --- |
-| Patients | 1987 | [Unique patients and selection stage] KOMAP positive for RA, cutoff - 1.387 ppv90% |
-| Notes | 3.5million | [All notes or notes selected for the agent] |
-| Date coverage | All dates until 2024.9.30 | [Note dates or other dates covered] |
-
-Other useful cohort details if available [Demographics, note types, or exclusions]
+| Patients | 1987 | KOMAP positive for RA, cutoff - 1.387 ppv90% |
+| Notes | 3.5million |  |
+| Date coverage | All dates until 2024.9.30 |  |
 
 Files and locations
 
@@ -29,12 +21,6 @@ Files and locations
 | Notes for the agent | /scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive /scratch/MVP_CORE_OPS/caitianrun/notes/RA_KOMAP_positive_parquet | JSON and Parquet  30 patients in each file | MVPCore_ID,TiuDocumentSID, EpisodeBeginDateTime, ScrubbedText |
 | Results | /mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output | tags.csv | informativeness |
 | Disease activity results | /mnt/mvpfs/MVP_CORE_OPS/caitianrun/DAS_Agent/TEST/output | results.csv | existing_DAS_score, calculated_das_score, calculated_das_category, TiuDocumentSID,evidences |
-
-Fields and how files connect
-
-How is the JSON organized - Column names, meanings. If possible, can show fake rows with units
-
-Which fields connect the notes and result files [Give exact patient and note ID fields, date fields and date formats, and whether IDs match other EHR files]
 
 How the agent results were created
 
@@ -51,8 +37,6 @@ How are the scores produced
 Scores are from two resources: 1. Extracted from notes 2. Calculated based on the DAS score calculation formula online by understanding the notes.
 
 DAS category: high, moderate, low, remission (all informative notes will be evaluated) 5.1 - 3.2 - 2.5
-
-Agent version (if any)
 
 How were the results checked
 

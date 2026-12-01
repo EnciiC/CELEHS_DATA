@@ -44,9 +44,21 @@ def paragraphs(text):
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
+# Internal hand-off and unconfirmed notes stay in the original README but are not shown in the finder's views.
+INTERNAL_NOTE = re.compile(
+    r'not (?:yet )?(?:been )?established|does not (?:prove|establish)|personal (?:continuity|source-data|full|data)? ?cop'
+    r'|continuity copy|offboarding|post-Harvard|current user decision|explicitly reopened|completion gate'
+    r'|no (?:personal|new) .*cop(?:y|ies) (?:is|are|was|were) (?:claimed|created)|by this handoff|this handoff'
+    r'|to be confirmed|is pending|are pending|open question|unresolved|not closed', re.I)
+
+
+def public_lines(lines):
+    return [line for line in lines if not INTERNAL_NOTE.search(line)]
+
+
 def bullets(text, numbered=False):
     prefix = r'^\d+\.\s*' if numbered else r'^-\s*'
-    return [re.sub(prefix, '', line.strip()) for line in text.splitlines() if re.match(prefix, line.strip())]
+    return public_lines([re.sub(prefix, '', line.strip()) for line in text.splitlines() if re.match(prefix, line.strip())])
 
 
 def short_files(text):
@@ -126,7 +138,7 @@ class ResourceLibrary:
                     'contact':receipt['readme_contact'], 'original':text, 'source_path':path,
                     'original_filename':receipt['original_filename'], 'sha256':receipt['sha256'],
                     'source_date':receipt['source_document_date'], 'snapshot_date':receipt['snapshot_date'],
-                    'locations':guide['locations'], 'has_columns':True, 'has_access':True,
+                    'locations':guide['locations'], 'has_columns':not guide.get('explorer'), 'has_access':True,
                     'has_code':any('code' in s['views'] for s in guide['sections'])}
                 continue
             if row.get('source_adapter')=='west_txt':
@@ -264,7 +276,8 @@ class ResourceLibrary:
     def file_detail(guide, path):
         is_folder = path.endswith('/')
         folder, _, name = path.rstrip('/').rpartition('/')
-        full_path = guide['locations'][0]['value'].rstrip('/') + '/' + path
+        # Paths are relative to the resource root unless the README gives a full path (other servers, sibling folders).
+        full_path = path if path.startswith('/') else guide['locations'][0]['value'].rstrip('/') + '/' + path
         columns = [guide['field_notes'][key] for key in guide['file_columns'][path]]
         return dict(name=name + ('/' if is_folder else ''), folder=folder, path=full_path, columns=columns,
                     is_folder=is_folder)
@@ -335,10 +348,19 @@ class ResourceLibrary:
             if source: source_sections.append(source)
         if requested in {'overview','research','compare'}:
             block('What it is', text=entry['description'], source='What this dataset is')
+        code_rows = [r for r in bullets(sec.get('Related code', '')) if not r.startswith('Code availability and data authority')
+                     and not re.search(r'None registered|No post-Harvard|not closed|frozen branches|quarantined', r)]
+        # A How-to-use step that is really a command (it adds a script or flags the code lines do not name)
+        # is shown once, under Code; How to start points there instead of repeating it.
+        named = ' '.join(code_rows)
+        commands = [c for c in bullets(sec.get('How to use', ''), True) if re.search(r'\.py|--build|entrypoint', c)
+                    and ('--' in c or not all(s in named for s in re.findall(r'[\w/.-]+\.py', c)))]
         if requested == 'start':
             steps=bullets(sec['How to use'], True)
             if entry['id']=='ZX_AOU':
                 steps=[r for r in steps if 'frozen branches' not in r]
+            if any(c in steps for c in commands):
+                steps = [r for r in steps if r not in commands] + ['The exact command is under Code.']
             block('How to start', items=steps, kind='steps', source='How to use')
         if requested == 'files':
             block('Files and contents', items=short_files(sec['Files and dataset identity']), source='Files and dataset identity')
@@ -348,10 +370,7 @@ class ResourceLibrary:
                 rows=[r for r in rows if not r.startswith('Use research identity')]
             block('Access requirements', items=rows, source='Access and authority boundary')
         if requested == 'code':
-            rows = [r for r in bullets(sec['Related code']) if not r.startswith('Code availability and data authority')
-                    and not re.search(r'None registered|No post-Harvard|not closed|frozen branches|quarantined',r)]
-            commands = [r for r in bullets(sec['How to use'], True) if re.search(r'\.py|--build|entrypoint', r)]
-            block('Related code', items=rows+commands, source='Related code')
+            block('Related code', items=code_rows+commands, source='Related code')
         if requested == 'limitations':
             block('Keep in mind', items=bullets(sec['Known limitations and open gaps']), source='Known limitations and open gaps')
         if requested == 'compare':
@@ -437,6 +456,10 @@ class ResourceLibrary:
                     'warning':warning,'compact':True,'actions':[{'label':'Browse resources','view':'browse'}],
                     'elapsed_seconds':round(time.monotonic()-started,2)}
         views = [self.view(self.entries[i], requested, query) for i in ids]
+        if len(views) > 1:
+            # A list of several resources shows what each is; the file explorer opens with one resource.
+            for view in views:
+                view['blocks'] = [b for b in view['blocks'] if b.get('kind') != 'explorer']
         intro = {'location':'Here is where the documented data or access guide lives.',
                  'start':'Here is how the README says to get started.',
                  'compare':'Here are their formats, contents and storage locations.',

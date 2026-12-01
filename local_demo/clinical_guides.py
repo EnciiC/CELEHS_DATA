@@ -75,6 +75,8 @@ def clinical_guide_answer(catalog, query, previous, selection):
             if len(options) == 2:
                 intro = 'We have two RA resources: MGB RAPROD5 on O2 and KDI RA clinical notes and disease activity scores. Which would you like to explore?'
                 views = [library.view(e, 'overview', query) for e in options]
+                for view in views:  # a choice between resources shows what each is, not each file explorer
+                    view['blocks'] = [b for b in view['blocks'] if b.get('kind') != 'explorer']
                 return dict(query=query, engine='catalog', model=None, intent='resource_overview',
                             intro=intro, answer=intro, datasets=[], resources=views,
                             sources=[v['source'] for v in views], context_dataset_ids=[e['id'] for e in options],
@@ -114,6 +116,11 @@ def clinical_guide_answer(catalog, query, previous, selection):
             file = library.file_detail(guide, path)
             view['blocks'].append(dict(title=file['name'], kind='file', files=[file], text=None, items=[]))
         view['show_locations'] = False
+    if requested == 'location':
+        # Lead with the documented storage sentence; the explorer below shows the matching folder if one is named.
+        storage = [s for s in entry['guide']['sections'] if 'location' in s['views'] and s['items']]
+        if storage:
+            intro = storage[0]['items'][0]
     if requested == 'limitations' and view['blocks']:
         intro = 'The README documents these caveats. Confirm anything else with the dataset contact.'
     if requested == 'overview' and not file_paths:
