@@ -120,7 +120,15 @@ def clinical_guide_answer(catalog, query, previous, selection):
         # Lead with the documented storage sentence; the explorer below shows the matching folder if one is named.
         storage = [s for s in entry['guide']['sections'] if 'location' in s['views'] and s['items']]
         if storage:
-            intro = storage[0]['items'][0]
+            # The storage sentence closest to the question ("Is it on O2?" leads with the O2 line).
+            items = storage[0]['items']
+            q_words = set(norm(query).split()) - STOPWORDS
+            intro = next((i for i in items if q_words & set(norm(i).split()) - {'data', 'project'}), items[0]) \
+                if q_words else items[0]
+            for block in view['blocks']:
+                if block['kind'] == 'bullets' and intro in block['items']:
+                    block['items'] = [i for i in block['items'] if i != intro]
+            view['blocks'] = [b for b in view['blocks'] if b['kind'] != 'bullets' or b['items'] or b['text']]
     if requested == 'limitations' and view['blocks']:
         intro = 'The README documents these caveats. Confirm anything else with the dataset contact.'
     if requested in {'overview', 'research'} and not file_paths:

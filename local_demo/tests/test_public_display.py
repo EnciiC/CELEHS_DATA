@@ -132,7 +132,7 @@ def test_scrub_keeps_documented_part_and_checks():
 
 @pytest.mark.parametrize('question,previous,expected', [
     ('Where is the medication data?', ['MGB_BIOBANK'], 'The Biobank 2025 project is on Eris/Partners'),
-    ('Is it on O2?', ['MGB_BIOBANK'], 'The Biobank 2025 project is on Eris/Partners'),
+    ('Is it on O2?', ['MGB_BIOBANK'], 'O2: the README (September 2026) lists access on O2 as pending'),
     ('What are the demographic columns?', ['MGB_BIOBANK'], 'The demographics file has 34 columns'),
     ('What are the DAS categories?', ['KDI_RA'], 'DAS categories are high, moderate, low and remission'),
     ('What is BRASS?', ['KDI_RA'], 'BRASS is a separate MGB dataset'),
