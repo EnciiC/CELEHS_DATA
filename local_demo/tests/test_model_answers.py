@@ -321,6 +321,12 @@ def test_single_dataset_overview_leads_with_its_description(client):
     assert result['answer'].count('This dataset combines') == 1  # the lead is not repeated below
 
 
+def test_recommendation_entries_say_what_the_readme_does_not_describe():
+    from local_demo.recommend import candidates
+    raprod5 = next(e for e in candidates(Catalog()) if e['id'] == 'MGB_RAPROD5')
+    assert 'Not described in the README:' in raprod5['description'] and 'DMARD' in raprod5['description']
+
+
 def test_recommendation_uses_labels_and_falls_back_when_ungrounded():
     agent = Agent(Catalog())
 

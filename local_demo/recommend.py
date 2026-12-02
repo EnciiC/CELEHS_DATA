@@ -50,12 +50,15 @@ def candidates(catalog):
                                        f"Storage: {', '.join(summary.get('platforms', []))}."
                                        + (f" Contents: {'; '.join(dict.fromkeys(contents))}." if contents else '')})
     for key, entry in catalog.library.entries.items():
-        tree = (entry.get('guide') or {}).get('explorer')
+        guide = entry.get('guide') or {}
+        tree = guide.get('explorer')
         contents = '; '.join(f"{c['label']}: {', '.join(i['label'] for i in c['items'])}" for c in tree['categories']) if tree else ''
+        notes = ' '.join(guide.get('model_notes', []))  # what the README leaves out, so reasons don't assume it
         entries.append({'id': key, 'kind': 'resource', 'label': entry['label'],
                         'description': f"{entry['resource_type']}. {entry['description'][:600]} "
                                        f"Topics: {', '.join(entry.get('topics', [])[:12])}. Storage: {entry['storage']}."
-                                       + (f" Contents: {contents}." if contents else '')})
+                                       + (f" Contents: {contents}." if contents else '')
+                                       + (f" Not described in the README: {notes}" if notes else '')})
     return entries
 
 
