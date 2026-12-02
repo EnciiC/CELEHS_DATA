@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 
 from local_demo.app import app
 from local_demo.public_text import UNCONFIRMED, scrub
-from local_demo.resource_guides import INTERNAL_NOTE
 
 
 @pytest.fixture(scope='module')
@@ -78,17 +77,38 @@ def test_tabs_do_not_repeat_each_other(client):
                 assert sentence not in code, (summary['id'], sentence)
 
 
-def test_no_unconfirmed_notes_in_resource_views_or_readmes(client):
-    for summary in client.get('/api/resources').json()['resources']:
-        record = client.get('/api/resources/' + summary['id']).json()
-        text = flat(record['views'])
-        assert not INTERNAL_NOTE.search(text), (summary['id'], INTERNAL_NOTE.search(text).group(0))
-        # Access instructions such as "Confirm the applicable UKB authorization" are guidance, not open items.
-        note = re.search(r'to be confirmed|pending|open question|_{4,}|to be supplied|not (?:yet )?supplied', text, re.I)
-        assert not note, (summary['id'], note and note.group(0))
+# Rule: text another author wrote (Zongxin's READMEs, SM Sweet's Biobank and Austin Cai's KDI RA documents) is shown
+# as written, including its open items. Only text we compiled (guide summaries, the RAPROD5 guide, IBD READMEs and
+# dictionaries, the resource catalog) has unconfirmed curator notes removed.
+OUR_NOTES = re.compile(r'to be confirmed|open question|curator question|_{4,}|to be supplied|not (?:yet )?supplied'
+                       r'|confirm (?:the|with|whether|which|its)', re.I)
+
+
+def test_our_compiled_guides_have_no_curator_notes(client):
     for resource in ['MGB_RAPROD5', 'MGB_BIOBANK', 'KDI_RA']:
-        readme = client.get(f'/api/resources/{resource}/readme').json()['text']
-        assert not re.search(r'confirm|pending|absent from|curator question|\[give ', readme, re.I), resource
+        text = flat(client.get('/api/resources/' + resource).json()['views'])
+        note = OUR_NOTES.search(text)
+        assert not note, (resource, note and note.group(0))
+    readme = client.get('/api/resources/MGB_RAPROD5/readme').json()['text']
+    assert not re.search(r'confirm|pending|absent from|curator question', readme, re.I)
+
+
+def test_other_authors_text_is_shown_as_written(client):
+    library = client.app.state.catalog.library
+
+    def view_text(resource):  # every tab, plus the caveats shown for "what should I keep in mind" questions
+        entry = library.entries[resource]
+        return flat([library.view(entry, v, '') for v in ('overview', 'start', 'files', 'access', 'code', 'limitations')])
+    assert 'do not silently substitute later PrimeKG' in view_text('ZX_PRIMEKG')
+    assert 'Recipient licence status is not established' in view_text('ZX_UMLS')
+    assert 'MVP/VA/KDI data-use and recipient rules apply' in view_text('ZX_MVP_MULTI')
+    assert 'remain unresolved' in view_text('ZX_AOU')
+    assert 'pending DUA acceptance between HMS and BWH' in view_text('MGB_BIOBANK')
+    manifest = {e['id']: e for e in json.load(open('resource_guides/source_manifest.json', encoding='utf-8'))['entries']}
+    for resource, phrase in [('MGB_BIOBANK', 'Pending DUA acceptance'), ('KDI_RA', '[Give the starting population')]:
+        record = client.get('/api/resources/' + resource).json()
+        assert record['sha256'] == manifest[resource]['sha256']
+        assert phrase in client.get(f'/api/resources/{resource}/readme').json()['text'], resource
 
 
 def test_no_unconfirmed_notes_on_dataset_pages(client):

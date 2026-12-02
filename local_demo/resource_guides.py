@@ -44,21 +44,9 @@ def paragraphs(text):
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
-# Internal hand-off and unconfirmed notes stay in the original README but are not shown in the finder's views.
-INTERNAL_NOTE = re.compile(
-    r'not (?:yet )?(?:been )?established|does not (?:prove|establish)|personal (?:continuity|source-data|full|data)? ?cop'
-    r'|continuity copy|offboarding|post-Harvard|current user decision|explicitly reopened|completion gate'
-    r'|no (?:personal|new) .*cop(?:y|ies) (?:is|are|was|were) (?:claimed|created)|by this handoff|this handoff'
-    r'|to be confirmed|is pending|are pending|open question|unresolved|not closed', re.I)
-
-
-def public_lines(lines):
-    return [line for line in lines if not INTERNAL_NOTE.search(line)]
-
-
 def bullets(text, numbered=False):
     prefix = r'^\d+\.\s*' if numbered else r'^-\s*'
-    return public_lines([re.sub(prefix, '', line.strip()) for line in text.splitlines() if re.match(prefix, line.strip())])
+    return [re.sub(prefix, '', line.strip()) for line in text.splitlines() if re.match(prefix, line.strip())]
 
 
 def short_files(text):

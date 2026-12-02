@@ -24,9 +24,10 @@
         "access",
         "location"
       ],
-      "match": "\\beris\\b|partners|storage|where|mssql|stored",
+      "match": "\\beris\\b|\\bo2\\b|dua|partners|storage|where|mssql|stored",
       "items": [
-        "The Biobank 2025 project is on Eris/Partners at /data/vbio-methodsdev/SHARE/BIOBANK/2025. Raw codified data are in the MSSQL database, not on Eris."
+        "The Biobank 2025 project is on Eris/Partners at /data/vbio-methodsdev/SHARE/BIOBANK/2025. Raw codified data are in the MSSQL database, not on Eris.",
+        "O2: the README (September 2026) lists access on O2 as pending DUA acceptance between HMS and BWH."
       ]
     },
     {
@@ -355,7 +356,7 @@
     ]
   },
   "model_notes": [
-    "The README does not describe an O2 copy of the Biobank data.",
+    "The README gives no O2 path; it lists O2 access as pending DUA acceptance between HMS and BWH.",
     "The README does not give meanings for the demographic columns beyond their names."
   ]
 }

@@ -54,3 +54,7 @@ Columns: PATIENT_NUM, BIRTH_DATE, SEX_CD, RACE_CD, subject_id, Race_Cd_updated, 
 | Min BIRTH_DATE | 1912-11-06 |
 | Median BIRTH_DATE | 1962-12-18 |
 | Max BIRTH_DATE | 2021-12-03 |
+
+On O2
+
+Pending DUA acceptance between HMS and BWH.
