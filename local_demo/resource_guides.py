@@ -59,6 +59,7 @@ def short_files(text):
 def purpose(query):
     q = query.lower()
     if re.search(r'compare|difference|versus|\bvs\b|interchange|substitut|same (?:file|matrix|data)', q): return 'compare'
+    if re.search(r'\b(?:get|request|gain|obtain|need|apply for) access\b|\baccess to (?:it|this|the (?:data|files?|dataset))\b', q): return 'access'
     if re.search(r'licen[cs]|authori|permission|public|restricted|redistribut|share|export|copy.*(?:github|outside|o2)|allowed|can (?:everyone|anyone)|who can|can i (?:use|open)|access (?:requirements?|rules|conditions)|eligib|log.?in|account.*access|give.*access', q): return 'access'
     if re.search(r'fake|synthetic|sample rows|preview|first \d+ rows', q): return 'samples'
     if re.search(r'column|header|schema|field names', q): return 'columns'
@@ -464,6 +465,12 @@ class ResourceLibrary:
             if len(views) == 1:
                 first = re.split(r'(?<=[.!?])\s+', views[0]['description'].strip(), maxsplit=1)[0]
                 intro = f"{views[0]['label']}: {first}"
+                # "What it is" shows only what the opening sentence has not already said.
+                rest = views[0]['description'].strip()[len(first):].strip()
+                for block in views[0]['blocks']:
+                    if block['title'] == 'What it is' and block.get('text') == views[0]['description']:
+                        block['text'] = rest
+                views[0]['blocks'] = [b for b in views[0]['blocks'] if b['title'] != 'What it is' or b.get('text')]
             else:
                 intro = f"{len(views)} documented resources match: " + '; '.join(v['label'] for v in views) + '.'
         if requested=='overview' and resource_kind(query)=='notes' and all('Clinical notes' in v['resource_type'] for v in views):

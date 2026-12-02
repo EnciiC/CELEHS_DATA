@@ -31,6 +31,7 @@ from .analysis_ideas import is_analysis_idea, research_ideas_answer
 from .guide_qa import dataset_focus, dataset_model_answer, resource_focus, resource_model_answer, wants_model
 from .recommend import comparison_model_answer, comparison_targets, is_recommendation, recommendation_answer
 from .ms import ms_answer, ms_ids
+from .glossary import glossary_answer, term_question
 from .ibd_workflow import ibd_workflow_answer
 from .hosting import provider
 from .hosted import CloudflareModel, MODEL as CLOUD_MODEL
@@ -66,6 +67,31 @@ Synthetic examples are not evidence of real cohort size,
 coverage, distributions or clinical code meanings. Do not invent any facts or identifiers.
 Your output is a selection plan only; the server renders the actual source text.
 """
+
+
+def trim_table(fact, query):
+    """A cited table (for example a whole abbreviation list) keeps only its header and the rows the question names."""
+    lines = fact['text'].splitlines()
+    rows = [i for i, line in enumerate(lines) if line.strip().startswith('|')]
+    if len(rows) < 4:
+        return fact
+    words = {w for w in re.findall(r'[a-z0-9_-]{2,}', query.lower())} - {'what', 'is', 'are', 'the', 'does', 'mean', 'an'}
+    header = rows[:2] if re.fullmatch(r'[\s|:-]+', lines[rows[1]]) else []  # an excerpt may start mid-table
+    body = [i for i in rows if i not in header and words & set(re.findall(r'[a-z0-9_-]{2,}', lines[i].lower()))]
+    if not body:
+        return None
+    keep = set(header) | set(body) | {i for i in range(len(lines)) if i not in rows}
+    return {**fact, 'text': '\n'.join(lines[i] for i in sorted(keep)).strip()}
+
+
+def site_choice(catalog, query, previous):
+    """The one previous dataset at the site a short reply names ("UPMC", "the MGB one"), else None."""
+    match = re.fullmatch(r'\s*(?:the |at |from )?(mgb|upmc)(?: one| site| data(?:set)?| please)?\s*[?.!]*\s*', query, re.I)
+    ids = [i for i in previous or [] if i in catalog.records]
+    if not match or len(ids) < 2:
+        return None
+    picked = [i for i in ids if catalog.records[i].get('site', '').lower() == match.group(1).lower()]
+    return picked[0] if len(picked) == 1 else None
 
 
 def intent(query: str):
@@ -198,6 +224,8 @@ class Agent:
         answer at once and fetch the slower model answer in a second request.
         """
         from .clinical_guides import clinical_guide_answer
+        if term_question(query) or site_choice(self.catalog, query, previous):
+            return None  # answered from the glossary or by picking the named site
         if is_recommendation(query):
             return ('recommend', None)
         guide_result = clinical_guide_answer(self.catalog, query, previous, selection)
@@ -222,6 +250,16 @@ class Agent:
     async def answer(self, query, previous=None, use_llm=True, pending_topic=None, selection=None, history=None):
         from .clinical_guides import clinical_guide_answer
         history = [h[:600] for h in (history or [])][-4:]
+        defined = glossary_answer(self.catalog, query, previous, selection)
+        if defined:
+            return defined
+        picked = site_choice(self.catalog, query, previous)
+        if picked:
+            # "UPMC" after an answer covering MGB and UPMC picks that site's dataset, as with the RA choice.
+            result = await self.answer('What is in ' + self.catalog.records[picked]['label'] + '?', [picked], use_llm,
+                                       None, {'kind': 'dataset', 'id': picked}, history)
+            result['query'] = query
+            return result
         plan = self.model_plan(query, previous, selection) if use_llm else None
         if plan:
             # At most one model call per question; if it is rejected, the documented answer follows.
@@ -453,6 +491,12 @@ class Agent:
                 interpretation['mode'] = 'retrieve'
                 interpretation['intent'] = 'project'
                 interpretation['short_answer'] = ''
+        if (interpretation and interpretation['mode'] in {'not_documented', 'clarify'} and previous and len(previous) == 1
+                and self.catalog.find(query, previous) == list(previous)):
+            # A follow-up worded about the one dataset in focus ("Is there raw data too?", "How many patients are
+            # there?") gets its documented answer instead of a clarifying question or "not documented".
+            interpretation = {'mode': 'retrieve', 'dataset_ids': list(previous), 'intent': preferred,
+                              'short_answer': '', 'evidence_ids': []}
         if interpretation and interpretation['mode'] in {'not_documented','clarify','out_of_scope'}:
             result = semantic_guidance(interpretation, query)
             self.last_result = {'engine':'local_llm', 'error':None}
@@ -460,7 +504,7 @@ class Agent:
                     'interpretation':interpretation['mode'], 'elapsed_seconds':round(time.monotonic()-started, 2)}
         if interpretation and interpretation['mode'] == 'explain':
             ids = interpretation['dataset_ids']
-            facts = [route_evidence[fid] for fid in interpretation['evidence_ids']]
+            facts = [f for f in (trim_table(route_evidence[fid], query) for fid in interpretation['evidence_ids']) if f]
             sections = [{'dataset':self.catalog.summary(self.catalog.records[i]),
                          'facts':[f for f in facts if f['dataset_id'] == i], 'files':[], 'dictionaries':[],
                          'offer_preview':False, 'additional_note':None} for i in ids]
@@ -473,10 +517,15 @@ class Agent:
                     'interpretation':'explain','elapsed_seconds':round(time.monotonic()-started, 2)}
         inventory = re.fullmatch(r'(?:what|which) (?:do (?:we|you) have|is available|datasets? (?:do (?:we|you) have|are available))\??', query.lower().strip())
         ids = interpretation['dataset_ids'] if interpretation else self.catalog.find('Show available datasets' if inventory else query, previous)
-        if route_warning and not inventory and not direct_document_request(query, self.catalog.records):
+        named = re.search(r"\b(?:ibd|inflammatory bowel|crohn'?s?|ulcerative|ad|alzheimer'?s?|dementia|ms|multiple sclerosis)\b", query.lower())
+        follow_up = bool(previous) and bool(ids) and set(ids) <= set(previous)
+        if route_warning and not inventory and not direct_document_request(query, self.catalog.records) and not (named or follow_up):
             # Failed semantic interpretation must not turn a weak lexical hit into
-            # an implied match for an arbitrary clinical subject.
+            # an implied match for an arbitrary clinical subject. A named disease or
+            # the datasets already in focus are not weak hits.
             ids = []
+        elif route_warning and (named or follow_up):
+            route_warning = None  # the documented answer is on firm ground; no need to mention the router
         purpose = interpretation['intent'] if interpretation else intent(query)
         if is_storage_question(query): purpose = 'storage'
         if not ids:

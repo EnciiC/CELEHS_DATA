@@ -105,9 +105,19 @@ def prepare_readmes(record, directory):
     return docs
 
 
+# "New to the lab", "in our lab": the research group, not laboratory measurements.
+_LAB_DATA = r"(?!\s*(?:data|values?|measurements?|summary|tests?|results?|files?|folders?|codes?))"
+ORG_LAB = re.compile(r"\b(?:new to|joined|join|joining|in|to|for|from|of|at|does|do|did|has)\s+(?:the |our |this )?lab\b" + _LAB_DATA +
+                     r"|\b(?:our|this) lab(?:'s)?\b" + _LAB_DATA +
+                     r"|\blab (?:inventory|resources|datasets|members?|group)\b", re.I)
+
+
+def without_org_lab(query):
+    return re.sub(r'\s{2,}', ' ', ORG_LAB.sub(' ', query)).strip()
+
+
 def is_lab_query(query):
-    # "In our lab" describes the organization, not laboratory measurements.
-    subject = re.sub(r'\bin (?:the |our )?lab\b(?!\s+(?:data|values|measurements|summary))|\b(?:our lab|lab inventory|lab resources|lab datasets|lab members)\b', '', query, flags=re.I)
+    subject = without_org_lab(query)
     return bool(re.search(r'\blabs?\b|laborator|\b(?:albumin|crp|esr|fcp|hemoglobin|haemoglobin|calprotectin)\b', subject, re.I))
 
 

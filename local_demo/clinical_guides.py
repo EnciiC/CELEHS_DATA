@@ -1,6 +1,7 @@
 """Answer named clinical README questions and their documented follow-ups."""
 import re
 
+from .readme_resources import without_org_lab
 from .resource_guides import norm, purpose
 
 
@@ -50,7 +51,36 @@ def guide_focus(catalog, query, previous, selection):
     return ids[0] if len(ids) == 1 and 'guide' in library.entries.get(ids[0], {}) else None
 
 
-def clinical_guide_answer(catalog, query, previous, selection):
+def field_answer(library, entry, key, asked, ids):
+    """A documented column: its meaning (or the guide sentence that uses it) and the files that contain it."""
+    guide = entry['guide']
+    note = guide['field_notes'][key]
+    meaning = note.split(' — ', 1)[1] if ' — ' in note else None
+    mentions = re.compile(r'(?<![\w])' + re.escape(key) + r'(?![\w])')
+    used = [sentence for s in guide['sections'] for i in s['items']
+            for sentence in re.split(r'(?<=[.!?])\s+', i) if mentions.search(sentence)]
+    paths = [p for p, keys in guide.get('file_columns', {}).items() if key in keys]
+    intro = (f'{key}: {meaning}' if meaning else used[0] if used else
+             f'{key} is a documented column. The README does not describe it further.')
+    if meaning and used and used[0] != intro:
+        intro += ' ' + used[0]
+    blocks = [dict(title=f['name'], kind='file', files=[f], text=None, items=[])
+              for f in (library.file_detail(guide, p) for p in paths[:2])]
+    if len(paths) > 2:
+        blocks.append(dict(title='Other files', kind='bullets', text=None,
+                           items=[f'{key} also appears in {len(paths) - 2} more files; see Files and contents.']))
+    view = library.view(entry, 'columns', asked)
+    view.update(blocks=blocks, locations=[], show_locations=False)
+    lines = [intro, *[b['files'][0]['path'] for b in blocks if b['kind'] == 'file']]
+    return {'query': asked, 'engine': 'catalog', 'model': None, 'intent': 'resource_field', 'intro': intro,
+            'answer': '\n\n'.join(lines), 'datasets': [], 'resources': [view], 'sources': view['sources'],
+            'context_dataset_ids': ids, 'selection': {'kind': 'resource', 'id': ids[0]}, 'pending_topic': None,
+            'warning': None, 'compact': False, 'actions': [], 'elapsed_seconds': 0, 'matched_sections': []}
+
+
+def clinical_guide_answer(catalog, asked, previous, selection):
+    # Match on the question without "new to the lab" / "our lab" (the group, not lab values); show it as asked.
+    query = without_org_lab(asked) or asked
     library = catalog.library
     q = norm(query)
     if re.search(r'\b(compare|versus|vs|download real|real patient|uk biobank|prs|ibd|alzheimer|multiple sclerosis|ms|ad)\b', q):
@@ -77,7 +107,7 @@ def clinical_guide_answer(catalog, query, previous, selection):
                 views = [library.view(e, 'overview', query) for e in options]
                 for view in views:  # a choice between resources shows what each is, not each file explorer
                     view['blocks'] = [b for b in view['blocks'] if b.get('kind') != 'explorer']
-                return dict(query=query, engine='catalog', model=None, intent='resource_overview',
+                return dict(query=asked, engine='catalog', model=None, intent='resource_overview',
                             intro=intro, answer=intro, datasets=[], resources=views,
                             sources=[v['source'] for v in views], context_dataset_ids=[e['id'] for e in options],
                             selection=None, pending_topic=None, warning=None, compact=False,
@@ -90,8 +120,14 @@ def clinical_guide_answer(catalog, query, previous, selection):
     file_paths = [path for path in entry['guide'].get('file_columns', {})
                   if not path.endswith('/') and
                   re.search(r'(?<![\w.-])' + re.escape(section_file_name(path)) + r'(?![\w-])', query, re.I)]
+    # "What is TiuDocumentSID?": a documented column named in a definition question.
+    fields = [k for k in entry['guide'].get('field_notes', {}) if len(k) > 3 and
+              re.search(r'(?<![\w])' + re.escape(k) + r'(?![\w])', query)] \
+        if not file_paths and re.search(r'\bwhat\b|\bmeans?\b|\bstand for\b|\bdefin|\bwhich files?\b', q) else []
     matches = [s for s in entry['guide']['sections'] if re.search(s['match'],q)]
     matched = bool(matches)
+    if fields and not matched:
+        return field_answer(library, entry, fields[0], asked, ids)
     if not matched and re.fullmatch(r"(?:so )?(?:what(?: s| is) (?:in|inside) (?:it|this|there)|what does (?:it|this) (?:contain|include|have)"
                                     r"|what (?:data|files) (?:does it|is in it|are in it|are there)|what can i find (?:in it|there))", q):
         named = named or ids  # an inventory follow-up about the resource already in focus
@@ -129,6 +165,16 @@ def clinical_guide_answer(catalog, query, previous, selection):
                 if block['kind'] == 'bullets' and intro in block['items']:
                     block['items'] = [i for i in block['items'] if i != intro]
             view['blocks'] = [b for b in view['blocks'] if b['kind'] != 'bullets' or b['items'] or b['text']]
+    if requested == 'access':
+        # Lead with the documented access rule; if the README gives none, say so and name the contact.
+        sections = entry['guide']['sections']
+        rule = next((s['items'][0] for s in sections if s['title'].lower().startswith('access') and s['items']), None)
+        contact = next((s['items'][0] for s in sections if s['title'] == 'Contact' and s['items']), None)
+        intro = rule or ' '.join(['The README does not describe how to request access.', *([contact] if contact else [])])
+        for block in view['blocks']:
+            if block['kind'] == 'bullets':
+                block['items'] = [i for i in block['items'] if i not in (rule, contact)]
+        view['blocks'] = [b for b in view['blocks'] if b['kind'] != 'bullets' or b['items'] or b['text']]
     if requested == 'limitations' and view['blocks']:
         intro = 'The README documents these caveats. Confirm anything else with the dataset contact.'
     if requested in {'overview', 'research'} and not file_paths:
@@ -138,7 +184,9 @@ def clinical_guide_answer(catalog, query, previous, selection):
     if requested == 'topic':
         # Lead with the documented sentence that answers the question; keep the rest as supporting detail.
         candidates = [item for b in view['blocks'] if b['kind'] == 'bullets' for item in b['items']]
-        lead = best_item(candidates, query)
+        # A column named exactly in the question ("calculated_das_category") picks the sentence that names it.
+        exact = [i for i in candidates if any(re.search(r'(?<![\w])' + re.escape(f) + r'(?![\w])', i) for f in fields)]
+        lead = best_item(exact or candidates, query)
         if lead:
             intro = lead
             for block in view['blocks']:
@@ -158,7 +206,7 @@ def clinical_guide_answer(catalog, query, previous, selection):
             lines.append(block['text'] or '\n'.join(block['items']))
     if view['locations'] and all(loc['kind']=='code' for loc in view['locations']):
         lines.extend(loc['value'] for loc in view['locations'])
-    return {'query':query,'engine':'catalog','model':None,'intent':'resource_'+requested,
+    return {'query':asked,'engine':'catalog','model':None,'intent':'resource_'+requested,
             'intro':intro,'answer':'\n\n'.join(lines),'datasets':[],'resources':[view],
             'sources':view['sources'],'context_dataset_ids':ids,'selection':{'kind':'resource','id':ids[0]},
             'pending_topic':None,'warning':None,'compact':False,'actions':[],'elapsed_seconds':0,

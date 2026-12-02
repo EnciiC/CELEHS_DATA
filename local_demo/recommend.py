@@ -143,7 +143,10 @@ Return only a JSON object: {"answer":"...","picks":[{"id":"<entry id>","reason":
 
 def comparison_targets(catalog, query):
     q = norm(query)
-    ids = [i for i in catalog.find(query) if i in catalog.records]
+    # Only datasets the question names (disease or site); a concept question such as "codified vs NLP data"
+    # must not pull in whichever datasets mention those words.
+    named = re.search(r'\b(?:ibd|inflammatory bowel|crohn|ulcerative|ad|alzheimer|dementia|ms|multiple sclerosis|mgb|upmc)\b', q)
+    ids = [i for i in catalog.find(query) if i in catalog.records] if named else []
     ids += [i for i in catalog.library.explicit(query) if i not in ids]
     if re.search(r'\b(?:ra|rheumatoid arthritis)\b', q):
         ids += [i for i in ('MGB_RAPROD5', 'KDI_RA') if i in catalog.library.entries and i not in ids]

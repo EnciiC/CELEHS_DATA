@@ -62,7 +62,7 @@ answer: one sentence introducing the ideas.
 Return only a JSON object: {"answer":"...","ideas":[{"question":"...","approach":"...","check":"...","files":["<file key>"]}]}"""
 
 REASONING = re.compile(
-    r"\bwhy\b|\bhow (?:would|should|could|can|do|does) (?:i|we|one|you)\b(?! (?:get started|start|begin|contact|download))"
+    r"\bwhy\b|\bhow (?:would|should|could|can|do|does) (?:i|we|one|you)\b(?! (?:get started|start|begin|contact|download|get access|access|request access|apply for access|open (?:it|the files?)))"
     r"|\bshould (?:i|we)\b|\b(?:can|could) (?:i|we) (?:use|study|do|analy[sz]e|measure|define|combine|compare|tell|predict|model|trust|rely)\b"
     r"|\bdifferen|\bwhich (?:file|one|version|table|folder)s? (?:should|is best|is better|do i|to use)|\bbest\b|\brecommend"
     r"|\bexplain\b|\bwhat if\b|\bdefine\b|\bbaseline\b|\blimitations?\b|\bcaveats?\b|\bpitfalls?\b|\bwatch out\b"

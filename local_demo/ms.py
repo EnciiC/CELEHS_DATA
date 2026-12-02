@@ -297,7 +297,7 @@ def ms_answer(catalog, query, previous=None):
     if not ids:
         if not explicit and not lab_question and not date_coverage and not re.search(r'cohort|registry|edss|pdds|calendar|\bt0\b|overlap|\bdmt\b|'
                                            r'patient counts?|how many patients|what about|mapping|readme|reports?|statistics|'
-                                           r'\bwhere\b|\bcolumns\b|\bmonths?\b|\baccess\b', q):
+                                           r'\bwhere\b|\bcolumns\b|\bmonths?\b|\baccess\b|\bwho\b|\bcontact\b|permission', q):
             return None
         ids = [site + '_MS' for site in named_sites if site + '_MS' in catalog.records] or active
         if not ids and re.search(r'\b(?:edss|pdds)\b', q):
@@ -345,6 +345,10 @@ def ms_answer(catalog, query, previous=None):
         view, intro = 'report', 'The cohort documentation describes counts, coverage and registry labels.'
     elif re.search(r'\b(?:scripts?|pipeline|preprocessing code)\b', q):
         view, intro = 'preprocessing', 'Benet documents each preprocessing step and its inputs and outputs.'
+    elif re.search(r'\bwho\b|\bcontact\b|\baccess\b|permission', q) and not re.search(r'\bwhere\b|\bpaths?\b', q):
+        # The MS documentation names no contact or access procedure; say so rather than imply one.
+        view, intro, intent = 'location', ('Benet wrote the MS documentation; it does not name a separate contact or an '
+                                           'access procedure. The documented outputs are on O2.'), 'location'
     elif re.search(r'\bwhere\b|\bo2\b|storage|\bpaths?\b|\baccess\b|download', q):
         view, intro, intent = 'location', 'The documented MS outputs are on O2.', 'location'
     elif re.search(r'calendar|\bt0\b|negat|assertion|\btime\b.*nlp|dates?|\bcount_events\b', q) and not re.search(r'\bcolumns?\b|schema', q):

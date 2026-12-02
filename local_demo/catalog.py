@@ -381,7 +381,9 @@ class Catalog:
             candidates = [i for i in candidates if self.records[i]["site"] == "UPMC"]
         if explicit:
             return candidates
-        if previous and re.search(r"\b(it|its|there|o2|eris|these|those|they|them|their|where|what about|how many|sample|preview|dictionary|columns|monthly|nlp|codified)\b|这些|它们", q):
+        # Follow-up wording, including term questions ("What is a CUI?", "what does N mean"), stays with the dataset in focus.
+        if previous and re.search(r"\b(it|its|there|o2|eris|these|those|they|them|their|where|what about|how many|sample|preview|dictionary|columns|monthly|nlp|codified"
+                                  r"|what (?:is|are) (?:a|an)|what does|stand for|mean|means|meaning|definition)\b|这些|它们", q):
             return [i for i in previous if i in self.records]
         if re.fullmatch(r'(?:show|list|browse)\s+(?:(?:all|available|current|lab|mgb|upmc)\s+)*datasets?[?.!]*', q.strip()):
             return candidates
