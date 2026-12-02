@@ -129,3 +129,19 @@ def test_ms_contact_question_names_the_author_and_no_procedure(monkeypatch):
         result = asyncio.run(agent.answer(question, ['MGB_MS', 'UPMC_MS'], False, None, None))
         assert result['context_dataset_ids'] == ['MGB_MS', 'UPMC_MS']
         assert result['intro'].startswith('Benet wrote the MS documentation; it does not name a separate contact')
+
+
+def test_upmc_ms_raw_and_processed_locations(monkeypatch):
+    import asyncio
+    monkeypatch.setenv('CATALOG_PROVIDER', 'cloudflare')
+    from local_demo.agent import Agent
+    from local_demo.catalog import Catalog
+    agent = Agent(Catalog())
+    result = asyncio.run(agent.answer('Where can I find MS UPMC raw data and monthly count or any processed data?',
+                                      [], False, None, None))
+    assert result['intro'] == 'UPMC MS raw inputs are on O2 under `/n/data1/hsph/biostat/celehs/lab/SHARE/UPMC/MS`.'
+    assert 'data_raw/data_codified/ms_obs_fact_' in result['answer'] and 'data_table/data_processed/' in result['answer']
+    files = [f['location'] for s in result['datasets'] for f in s['files']]
+    assert '/n/data1/hsph/biostat/celehs/lab/bef299/preprocessed_UPMC/all_ehr_calendar_month_aggregation.parquet' in files
+    follow_up = asyncio.run(agent.answer('Is there raw data?', ['UPMC_MS'], False, None, None))
+    assert follow_up['intro'] == result['intro']

@@ -40,6 +40,15 @@ CORE_FILES = (
 )
 UPMC_LAB_SECTION = '13.1 Lab values, units and reference ranges'
 UPMC_LAB_FOLDER = '/n/data1/hsph/biostat/celehs/lab/SHARE/UPMC/MS/data_raw/data_codified'
+UPMC_RAW_ROOT = '/n/data1/hsph/biostat/celehs/lab/SHARE/UPMC/MS'
+UPMC_RAW_LOCATIONS = (
+    'Folders under that root:\n'
+    '- Raw codified batches (headerless): `data_raw/data_codified/ms_obs_fact_{5000,10000,15000,20000}_012023.csv`\n'
+    '- Raw NLP note files, one per month (2011-01 to 2021-11, June 2013 missing): `data_raw/data_NLP/`\n'
+    '- Demographics: `data_raw/ms_demographics.dsv`\n'
+    '- PROMOTE registry tables: `data_raw/registry_data/`; the registry-to-EHR bridge: `data_raw/PROMOTE_registry_data.csv`\n'
+    '- UPMC\'s own processed extracts, including monthly counts relative to a per-patient start month '
+    '(`num_months`): `data_table/data_processed/`')
 UPMC_LAB_SHARDS = [f'ms_obs_fact_{end}_012023.csv' for end in (5000, 10000, 15000, 20000)]
 UPMC_LAB_FIELDS = (
     ('patient_num', 'Patient identifier', 'Identifier'),
@@ -297,7 +306,7 @@ def ms_answer(catalog, query, previous=None):
     if not ids:
         if not explicit and not lab_question and not date_coverage and not re.search(r'cohort|registry|edss|pdds|calendar|\bt0\b|overlap|\bdmt\b|'
                                            r'patient counts?|how many patients|what about|mapping|readme|reports?|statistics|'
-                                           r'\bwhere\b|\bcolumns\b|\bmonths?\b|\baccess\b|\bwho\b|\bcontact\b|permission', q):
+                                           r'\bwhere\b|\bcolumns\b|\bmonths?\b|\baccess\b|\bwho\b|\bcontact\b|permission|\braw\b', q):
             return None
         ids = [site + '_MS' for site in named_sites if site + '_MS' in catalog.records] or active
         if not ids and re.search(r'\b(?:edss|pdds)\b', q):
@@ -500,8 +509,16 @@ def ms_answer(catalog, query, previous=None):
                 add(section(docs['ms_mapping'], 'Known gap: Plegridy at MGB'), 'ms_mapping', 'Known gap: Plegridy at MGB')
             open_doc('ms_mapping')
         if view == 'raw':
-            add(('MGB uses unrolled codified RData, monthly NLP RData, and registry and demographics CSVs.' if site == 'MGB' else
-                 'UPMC uses codified event, raw ICD and procedure extracts, daily NLP, demographics and PROMOTE registry tables.'), 'ms_raw')
+            if site == 'UPMC':
+                # Benet's raw-source inventory: where each input sits under the UPMC share.
+                add(UPMC_RAW_LOCATIONS, 'ms_raw', 'Raw inputs on O2', markdown=True)
+                if re.search(r'\b(?:monthly|processed|outputs?|preprocessed|counts?)\b', q):
+                    add(f'Processed outputs from the preprocessing pipeline are in `{record["storage_location"]}`.',
+                        'ms_preprocessing', 'The pipeline')
+                    cards = file_views(record, 'monthly', 'location')
+                    sources.extend(source(record, 'ms_dictionary', f'`{card["id"]}`') for card in cards)
+            else:
+                add('MGB uses unrolled codified RData, monthly NLP RData, and registry and demographics CSVs.', 'ms_raw')
             open_doc('ms_raw')
         if view == 'preprocessing':
             add('The README identifies pipeline entry points, configuration, and the steps that create the EHR, NLP and registry outputs. '
@@ -510,6 +527,8 @@ def ms_answer(catalog, query, previous=None):
         sources.extend(item['source'] for item in facts)
         sections.append({'dataset': catalog.summary(record), 'facts': facts, 'files': cards, 'dictionaries': [],
                          'offer_preview': False, 'additional_note': None, 'date_summary': None})
+    if view == 'raw' and ids == ['UPMC_MS']:
+        intro = f'UPMC MS raw inputs are on O2 under `{UPMC_RAW_ROOT}`.'
     if view == 'overview' and len(ids) == 2:
         actions.insert(0, {'label': 'Compare MGB and UPMC', 'query': 'Compare MGB MS and UPMC MS'})
     if view == 'labels':
