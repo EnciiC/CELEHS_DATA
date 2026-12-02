@@ -296,11 +296,14 @@ def test_study_ideas_keep_measurable_ideas_and_drop_undocumented_measures():
              'check': 'Check which medication codes are recorded.', 'files': ['CRP.csv', 'MEDICATION_MONTHLY.csv']},
             {'question': 'Is a high baseline CCP level associated with a faster increase in ESR over the first year?',
              'approach': 'Use the first-month CCP mean and model the ESR slope over months 1 to 12.',
-             'check': 'Check how many patients have repeated ESR values.', 'files': ['CCP.csv', 'ESR.csv']}]}
+             'check': 'Check how many patients have repeated ESR values.', 'files': ['CCP.csv', 'ESR.csv']},
+            {'question': 'Is the median ESR associated with the likelihood of RF positivity in any subsequent month?',
+             'approach': 'Compare later RF values by early median ESR.', 'check': 'Check RF coverage.',
+             'files': ['ESR.csv', 'RF.csv']}]}
     agent.structured = ideas
     result = ask_agent(agent, 'Suggest a study design using RAPROD5')
     assert result['intent'] == 'analysis_ideas'
-    assert [i['files'] for i in result['analysis_ideas']] == [['CCP.csv', 'ESR.csv']]
+    assert [i['files'] for i in result['analysis_ideas']] == [['CCP.csv', 'ESR.csv'], ['ESR.csv', 'RF.csv']]
 
 
 def test_study_design_fallback_leads_with_the_resource_summary():

@@ -50,8 +50,10 @@ Use only the supplied documentation for facts about the data and cite only suppl
 Name files only in the files field, not in the question, approach or check text.
 Each idea's predictors and outcome must be measurable with the cited files; do not rely on data the
 documentation does not describe (for example imaging or registry outcomes that are not listed).
-Write each question with the documentation's own words for measures (for example a named lab, "medication
-counts" or "diagnosis counts"); do not name drug classes, procedures or diseases the documentation does not name.
+Each idea's exposure and outcome must be a documented measure: a named lab value, or counts of documented codes or
+concepts by month (for example "medication counts" or "diagnosis code counts"). Write the question in the
+documentation's own words. Do not use flares, disease activity, treatment escalation, drug classes, prescriptions,
+procedures or diseases unless the documentation names them.
 State uncertain linkage, units or definitions as something to check. Describe associations.
 earlier_turns describe the user's goal so far; tailor the ideas to it when relevant.
 For prediction, use earlier predictors and split by patient. Do not invent results or give clinical advice.
@@ -89,7 +91,8 @@ cumulative total overall average proportion proportions incidence prevalence ons
 persistent repeated rising falling peak trend trends pattern patterns faster slower quicker sooner rapid rapidly steeper
 steep slope slopes decline declines declining rise rises longer shorter larger smaller stronger weaker
 following next prior previous likelihood probability odds chance having being become becomes whether positive
-negative result results distinct'''.split())
+negative result results distinct occurrence occurrences positivity status developing develop achieving achieve fold
+rheumatoid arthritis factor anti future defined define visit visits ever any'''.split())
 COMMON_WORDS = set('''this that these those with from into onto have has had will would could should there their them they
 then than also each such which what when where your yours about after before between both either every first last most
 more some other only same very just like used uses using usable given gives give contain contains containing include includes
