@@ -567,6 +567,10 @@ class Agent:
                  "project": "Here is the project documentation available for this request."}.get(purpose, "Here is the documented information.")
         if purpose == "research":
             intro = "Here are resources relevant to your question."
+        if purpose == 'overview' and len(sections) == 1 and sections[0]['facts']:
+            # One dataset: lead with its documented description, as resource pages do.
+            intro = sections[0]['facts'][0]['text']
+            sections[0]['facts'] = sections[0]['facts'][1:]
         if purpose == 'dates': intro = 'Here are the date summaries from the README.'
         if purpose == 'tracker': intro = 'Here is the spreadsheet entry for the requested dataset.'
         if is_lab_query(query) and any(self.catalog.records[i].get('lab_summary') for i in ids) and purpose in {'preview', 'fake'}:

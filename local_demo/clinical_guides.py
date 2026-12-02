@@ -123,7 +123,7 @@ def clinical_guide_answer(catalog, query, previous, selection):
             intro = storage[0]['items'][0]
     if requested == 'limitations' and view['blocks']:
         intro = 'The README documents these caveats. Confirm anything else with the dataset contact.'
-    if requested == 'overview' and not file_paths:
+    if requested in {'overview', 'research'} and not file_paths:
         # Lead with what the resource is; the explorer below shows what is inside.
         intro = entry['guide']['overview']
         view['blocks'] = [b for b in view['blocks'] if b['title'] != 'What it is']

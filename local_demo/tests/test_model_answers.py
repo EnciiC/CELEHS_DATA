@@ -286,6 +286,41 @@ def test_study_ideas_cite_explorer_files():
     assert result['intro'].startswith('Study ideas based on the documented MGB RA (RAPROD5) files')
 
 
+def test_study_ideas_keep_measurable_ideas_and_drop_undocumented_measures():
+    agent = Agent(Catalog())
+
+    async def ideas(system, context, schema, **kw):
+        return {'ideas': [
+            {'question': 'Does early CRP elevation predict escalation to biologic DMARD therapy?',
+             'approach': 'Align CRP with medication counts by month since diagnosis.',
+             'check': 'Check which medication codes are recorded.', 'files': ['CRP.csv', 'MEDICATION_MONTHLY.csv']},
+            {'question': 'Is a high baseline CCP level associated with a faster increase in ESR over the first year?',
+             'approach': 'Use the first-month CCP mean and model the ESR slope over months 1 to 12.',
+             'check': 'Check how many patients have repeated ESR values.', 'files': ['CCP.csv', 'ESR.csv']}]}
+    agent.structured = ideas
+    result = ask_agent(agent, 'Suggest a study design using RAPROD5')
+    assert result['intent'] == 'analysis_ideas'
+    assert [i['files'] for i in result['analysis_ideas']] == [['CCP.csv', 'ESR.csv']]
+
+
+def test_study_design_fallback_leads_with_the_resource_summary():
+    agent = Agent(Catalog())
+
+    async def broken(system, context, schema, **kw):
+        return {'ideas': [{'question': 'Does biologic therapy reduce radiographic progression?', 'approach': 'x.',
+                           'check': 'y.', 'files': ['CRP.csv']}]}
+    agent.structured = broken
+    result = ask_agent(agent, 'Suggest a study design using RAPROD5')
+    assert result['intro'] == agent.catalog.library.entries['MGB_RAPROD5']['guide']['overview']
+
+
+def test_single_dataset_overview_leads_with_its_description(client):
+    result = chat(client, 'Show me the IBD monthly lab data')
+    assert result['intro'] != 'Here is what we currently have.'
+    assert result['intro'].startswith('This dataset combines the three IBD laboratory pulls')
+    assert result['answer'].count('This dataset combines') == 1  # the lead is not repeated below
+
+
 def test_recommendation_uses_labels_and_falls_back_when_ungrounded():
     agent = Agent(Catalog())
 

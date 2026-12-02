@@ -50,6 +50,8 @@ Use only the supplied documentation for facts about the data and cite only suppl
 Name files only in the files field, not in the question, approach or check text.
 Each idea's predictors and outcome must be measurable with the cited files; do not rely on data the
 documentation does not describe (for example imaging or registry outcomes that are not listed).
+Write each question with the documentation's own words for measures (for example a named lab, "medication
+counts" or "diagnosis counts"); do not name drug classes, procedures or diseases the documentation does not name.
 State uncertain linkage, units or definitions as something to check. Describe associations.
 earlier_turns describe the user's goal so far; tailor the ideas to it when relevant.
 For prediction, use earlier predictors and split by patient. Do not invent results or give clinical advice.
@@ -84,7 +86,10 @@ groups compared versus differ differs difference differences frequency frequent 
 greater fewer more less over time early later first year years month months week weeks period baseline outcome
 outcomes exposure exposures measure measures measured value values mean median relationship related relate linked
 cumulative total overall average proportion proportions incidence prevalence onset duration follow followup sustained
-persistent repeated rising falling peak trend trends pattern patterns'''.split())
+persistent repeated rising falling peak trend trends pattern patterns faster slower quicker sooner rapid rapidly steeper
+steep slope slopes decline declines declining rise rises longer shorter larger smaller stronger weaker
+following next prior previous likelihood probability odds chance having being become becomes whether positive
+negative result results distinct'''.split())
 COMMON_WORDS = set('''this that these those with from into onto have has had will would could should there their them they
 then than also each such which what when where your yours about after before between both either every first last most
 more some other only same very just like used uses using usable given gives give contain contains containing include includes
