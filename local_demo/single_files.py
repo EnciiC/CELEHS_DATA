@@ -31,7 +31,8 @@ def file_inventory(catalog):
                 'kind':'notes','label':'Dataset notes','url':f'/api/datasets/{parent}/readme/notes'})
             description=card.get('description') or resource.get('description') or next((
                 f['row_meaning'] for f in record['files'] if f['file']==card.get('file')),'')
-            aliases=[card['name'],card.get('file',''),basename(card.get('location') or ''),card.get('location','')]
+            aliases=[card['name'],card.get('file',''),basename(card.get('location') or ''),card.get('location',''),
+                     *resource.get('aliases',[])]  # other names a record gives the file ("KOMAP", "chart review")
             for name in card.get('source_files',[]): aliases.append(name.split(' — ')[0])
             if re.search('monthly',card['name'],re.I):
                 for kind_word in ['codified','NLP']:
@@ -129,7 +130,7 @@ def file_inventory(catalog):
     return result
 
 
-OPERATIONS=set('a an the i we you our this these those them their it its is are was were do does did have has '
+OPERATIONS=set('a an the i we you our this these those them their it its is are was were do does did have has there any '
     'what which where how can could would should want wanted please tell show see find get me about with to of '
     'for from in on at and or also available availability data dataset datasets resource resources records information '
     'details detail more further overview describe description help explain use using look looks like structure '
@@ -213,6 +214,12 @@ def single_file_answer(catalog,query,previous=None):
             actions.insert(1,{'label':'Show 5 fake rows','query':'Show 5 fake rows for '+target})
         facts=[{'id':item['id'],'dataset_id':item['parent'],'category':'file','text':text,
                 'format':'markdown','source':citation}] if view=='overview' and text else []
+        # Say what and where the file is in the first line, not only its name.
+        if view=='location' and card.get('location'):
+            intro=f"{item['name']} ({item['label']}) is at {card['location']}"
+        elif view=='overview' and text and intro==item['name'] and not card.get('file'):
+            intro=f"{item['name']} ({item['label']}): {text}"
+            facts=[]
         if view=='columns' and card.get('column_notes'):
             facts=[{'id':item['id']+'_column_notes','dataset_id':item['parent'],'category':'columns',
                     'text':card['column_notes'],'format':'text','source':citation}]

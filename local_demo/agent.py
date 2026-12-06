@@ -84,6 +84,9 @@ def trim_table(fact, query):
     return {**fact, 'text': '\n'.join(lines[i] for i in sorted(keep)).strip()}
 
 
+DATASET_NAMED = re.compile(r"\b(?:ibd|inflammatory bowel|crohn'?s?|ulcerative|ad|alzheimer'?s?|dementia|ms|multiple sclerosis)\b")
+
+
 def site_choice(catalog, query, previous):
     """The one previous dataset at the site a short reply names ("UPMC", "the MGB one"), else None."""
     match = re.fullmatch(r'\s*(?:the |at |from )?(mgb|upmc)(?: one| site| data(?:set)?| please)?\s*[?.!]*\s*', query, re.I)
@@ -108,7 +111,7 @@ def intent(query: str):
     if re.search(r"fake|synthetic|假数据|合成", q): return "fake"
     if re.search(r"patient count|how many patients|cohort size|date range|coverage|患者数|日期范围", q): return "statistics"
     if re.search(r"genetic|apoe|survival|death|outcome|基因|生存", q): return "original"
-    if re.search(r"where|location|find|guide|\bpath\b|在哪|路径", q): return "location"
+    if re.search(r"where|location|find|guide|\bpath\b|\bwho\b|contact|curator|在哪|路径", q): return "location"
     if re.search(r"look like|looks like|structure|monthly.*count|count.*monthly", q): return "columns"
     return "overview"
 
@@ -491,16 +494,20 @@ class Agent:
                 interpretation['mode'] = 'retrieve'
                 interpretation['intent'] = 'project'
                 interpretation['short_answer'] = ''
-        if (interpretation and interpretation['mode'] in {'not_documented', 'clarify'} and previous and len(previous) == 1
-                and self.catalog.find(query, previous) == list(previous)):
-            # A follow-up worded about the one dataset in focus ("Is there raw data too?", "How many patients are
+        focus = [i for i in previous or [] if i in self.catalog.records]
+        names_other = bool(DATASET_NAMED.search(query.lower())) or bool(self.catalog.library.explicit(query))
+        if (interpretation and interpretation['mode'] in {'not_documented', 'clarify'} and focus
+                and len(focus) <= 2 and len(focus) == len(previous) and not names_other):
+            # A follow-up about the dataset(s) in focus ("What is the date coverage?", "How many patients are
             # there?") gets its documented answer instead of a clarifying question or "not documented".
-            interpretation = {'mode': 'retrieve', 'dataset_ids': list(previous), 'intent': preferred,
+            interpretation = {'mode': 'retrieve', 'dataset_ids': focus, 'intent': preferred,
                               'short_answer': '', 'evidence_ids': []}
         if interpretation and interpretation['mode'] in {'not_documented','clarify','out_of_scope'}:
             result = semantic_guidance(interpretation, query)
             self.last_result = {'engine':'local_llm', 'error':None}
+            # Keep the datasets in focus, so the next question does not start over.
             return {**result, 'engine':'local_llm', 'model':self.model, 'query':query,
+                    'context_dataset_ids': result.get('context_dataset_ids') or focus,
                     'interpretation':interpretation['mode'], 'elapsed_seconds':round(time.monotonic()-started, 2)}
         if interpretation and interpretation['mode'] == 'explain':
             ids = interpretation['dataset_ids']
@@ -517,7 +524,7 @@ class Agent:
                     'interpretation':'explain','elapsed_seconds':round(time.monotonic()-started, 2)}
         inventory = re.fullmatch(r'(?:what|which) (?:do (?:we|you) have|is available|datasets? (?:do (?:we|you) have|are available))\??', query.lower().strip())
         ids = interpretation['dataset_ids'] if interpretation else self.catalog.find('Show available datasets' if inventory else query, previous)
-        named = re.search(r"\b(?:ibd|inflammatory bowel|crohn'?s?|ulcerative|ad|alzheimer'?s?|dementia|ms|multiple sclerosis)\b", query.lower())
+        named = DATASET_NAMED.search(query.lower())
         follow_up = bool(previous) and bool(ids) and set(ids) <= set(previous)
         if route_warning and not inventory and not direct_document_request(query, self.catalog.records) and not (named or follow_up):
             # Failed semantic interpretation must not turn a weak lexical hit into
@@ -621,6 +628,16 @@ class Agent:
             intro = sections[0]['facts'][0]['text']
             sections[0]['facts'] = sections[0]['facts'][1:]
         if purpose == 'dates': intro = 'Here are the date summaries from the README.'
+        if purpose == 'location' and re.search(r'\bwho\b|contact|curator', query.lower()):
+            # "Who is the contact?" names the documented contact first.
+            by_contact = {}
+            for i in ids:
+                contact = self.catalog.records[i].get('contact')
+                if contact and contact != 'Not documented':
+                    by_contact.setdefault(contact, []).append(self.catalog.records[i]['label'])
+            if by_contact:
+                intro = ' '.join(f"{name} is the documented contact for {' and '.join(labels)}."
+                                 for name, labels in by_contact.items())
         if purpose == 'tracker': intro = 'Here is the spreadsheet entry for the requested dataset.'
         if is_lab_query(query) and any(self.catalog.records[i].get('lab_summary') for i in ids) and purpose in {'preview', 'fake'}:
             intro = 'A synthetic preview is not available for the laboratory file. Here are its columns and source location.'

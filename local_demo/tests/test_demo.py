@@ -95,8 +95,9 @@ def test_readmes_and_empty_question(client):
 
 def test_original_retrieval_and_fake_patient_counts(client):
     result = ask(client, 'Where can I find MGB AD APOE genetic data?')
-    assert 'APOE_SNPs.csv' in result['answer']
-    assert any(f['source']['kind'] == 'original' for s in result['datasets'] for f in s['facts'])
+    # Answered by the APOE entry taken from Sara's AD documentation, with its path in the first line.
+    assert result['intro'].startswith('APOE genetics (MGB AD) is at ') and 'APOE_SNPs.csv' in result['intro']
+    assert result['context_dataset_ids'] == ['MGB_AD']
     result = ask(client, 'How many patients are in the UPMC AD fake data?')
     assert '200 generated patients' in result['answer']
     assert '1,000 generated rows' in result['answer']

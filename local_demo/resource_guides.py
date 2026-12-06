@@ -393,6 +393,11 @@ class ResourceLibrary:
             intro = 'There are currently 0 model entries in this inventory.'
         elif embedding_only and not entries:
             intro = 'There are currently 0 embedding-matrix entries in this inventory.'
+        elif category == 'datasets':
+            # Count the whole inventory, not only the filtered view ("0 derived" read as if none existed).
+            derived = sum(e['category'] == 'derived' for e in self.summaries(None))
+            intro = (f"There are {len(clinical)+sum(e['category']=='datasets' for e in entries)} dataset entries. "
+                     f"Derived & reference data ({derived} entries) and Models are listed separately in the sidebar.")
         else:
             intro = f"This view includes {len(clinical)+sum(e['category']=='datasets' for e in entries)} dataset entries and {sum(e['category']=='derived' for e in entries)} derived or reference data entries."
         if introduction and not category:

@@ -141,6 +141,7 @@ def clinical_guide_answer(catalog, asked, previous, selection):
     else:
         intro=entry['label']
     view = library.view(entry,requested,query)
+    file_intro = None
     if any(b['title']=='Monthly aggregation scripts' for b in view['blocks']):
         view['locations'] = [loc for loc in view['locations'] if loc['kind']=='code']
     if file_paths and (purpose(query) in {'location','columns','files'} or
@@ -152,6 +153,11 @@ def clinical_guide_answer(catalog, asked, previous, selection):
             file = library.file_detail(guide, path)
             view['blocks'].append(dict(title=file['name'], kind='file', files=[file], text=None, items=[]))
         view['show_locations'] = False
+        if len(file_paths) == 1:
+            # Name the file and its folder first; the card below has the full path and the columns.
+            file = view['blocks'][0]['files'][0]
+            where = f"`{file['folder']}/`" if file['folder'] else 'the top level'
+            file_intro = f"`{file['name']}` is in {where} of {entry['label']}. Its full path and columns are below."
     if requested == 'location':
         # Lead with the documented storage sentence; the explorer below shows the matching folder if one is named.
         storage = [s for s in entry['guide']['sections'] if 'location' in s['views'] and s['items']]
@@ -193,6 +199,8 @@ def clinical_guide_answer(catalog, asked, previous, selection):
                 if lead in block['items']:
                     block['items'] = [i for i in block['items'] if i != lead]
             view['blocks'] = [b for b in view['blocks'] if b['kind'] != 'bullets' or b['items'] or b['text']]
+    if file_intro:
+        intro = file_intro
     if not view['blocks'] and not view['show_locations'] and intro == entry['label']:
         intro='The README does not document that detail.'
     lines=[intro]

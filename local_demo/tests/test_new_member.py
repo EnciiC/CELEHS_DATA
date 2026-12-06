@@ -1,4 +1,5 @@
 """A new lab member's session: stay on the dataset in focus, explain terms briefly, and do not over-answer."""
+import re
 import pytest
 from fastapi.testclient import TestClient
 
@@ -145,3 +146,27 @@ def test_upmc_ms_raw_and_processed_locations(monkeypatch):
     assert '/n/data1/hsph/biostat/celehs/lab/bef299/preprocessed_UPMC/all_ehr_calendar_month_aggregation.parquet' in files
     follow_up = asyncio.run(agent.answer('Is there raw data?', ['UPMC_MS'], False, None, None))
     assert follow_up['intro'] == result['intro']
+
+
+def test_inventory_counts_the_whole_catalog(client):
+    result = ask(client, 'What datasets do we have?')
+    assert re.match(r'There are \d+ dataset entries\. Derived & reference data \(11 entries\)', result['intro'])
+
+
+def test_a_named_file_answer_says_where_the_file_is(client):
+    result = ask(client, 'Where is monthly-crp.csv and what does each column mean?', ['MGB_RAPROD5'],
+                 {'kind': 'resource', 'id': 'MGB_RAPROD5'})
+    assert result['intro'].startswith('`monthly-crp.csv` is in `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/`')
+
+
+def test_ad_session_keeps_its_dataset_and_finds_sara_documented_files(client):
+    results = session(client, ['Where is the MGB AD data?', 'What is the date coverage?', 'How many patients are there?',
+                               'What columns are in the monthly codified file?'])
+    assert all(r['context_dataset_ids'] == ['MGB_AD'] for r in results)
+    assert 'not listed in the README' in results[1]['answer']
+    assert ask(client, 'Who is the contact for AD data?')['intro'] == 'Sara Morini is the documented contact for MGB AD and UPMC AD.'
+    survival = ask(client, 'Do we have survival outcomes for MGB AD?')
+    assert 'date_first_nh_code_post_t0' in survival['answer'] and '2026-04-06' in survival['answer']
+    komap = ask(client, 'Is there a KOMAP phenotype for AD?')
+    assert komap['intent'] == 'file_clarification' and len(komap['actions']) == 2
+    assert ask(client, 'Is there chart review for MGB AD?')['intro'].startswith('Chart review gold-standard labels (MGB AD): 100')
