@@ -627,6 +627,10 @@ class Agent:
             # One dataset: lead with its documented description, as resource pages do.
             intro = sections[0]['facts'][0]['text']
             sections[0]['facts'] = sections[0]['facts'][1:]
+        elif purpose == 'overview' and len(sections) > 1 and intro == "Here is what we currently have.":
+            # Several datasets: name them first; each card below says what it holds.
+            labels = [s['dataset']['label'] for s in sections]
+            intro = f"{len(labels)} datasets match: {', '.join(labels[:-1])} and {labels[-1]}."
         if purpose == 'dates': intro = 'Here are the date summaries from the README.'
         if purpose == 'location' and re.search(r'\bwho\b|contact|curator', query.lower()):
             # "Who is the contact?" names the documented contact first.

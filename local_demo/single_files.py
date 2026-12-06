@@ -179,7 +179,11 @@ def single_file_answer(catalog,query,previous=None):
     matches=match_files(catalog,query,previous)
     if not matches: return None
     if len(matches)>1:
-        intro='Which dataset or site do you mean? This file name appears in more than one resource.'
+        parents={item['parent'] for item,_ in matches}
+        names=[item['name'] for item,_ in matches]
+        # One dataset with several versions ("KOMAP (Sara's)", "KOMAP (Shurthi's)") is not a choice of site.
+        intro=(f"{matches[0][0]['label']} lists {len(matches)} versions: {', '.join(names)}. Which one would you like?"
+               if len(parents)==1 else 'Which dataset or site do you mean? This file name appears in more than one resource.')
         prefix={'columns':'Show columns for','preview':'Show fake sample rows for',
                 'location':'Where can I find'}.get(requested_view(matches[0][1]),'Tell me more about')
         return {'query':query,'engine':'catalog','model':None,'intent':'file_clarification',

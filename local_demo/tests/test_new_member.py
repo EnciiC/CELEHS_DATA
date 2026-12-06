@@ -170,3 +170,12 @@ def test_ad_session_keeps_its_dataset_and_finds_sara_documented_files(client):
     komap = ask(client, 'Is there a KOMAP phenotype for AD?')
     assert komap['intent'] == 'file_clarification' and len(komap['actions']) == 2
     assert ask(client, 'Is there chart review for MGB AD?')['intro'].startswith('Chart review gold-standard labels (MGB AD): 100')
+
+
+def test_walkthrough_answers_lead_with_the_fact(client):
+    count = ask(client, 'How many patients are in each codified data type?', ['MGB_BIOBANK'],
+                {'kind': 'resource', 'id': 'MGB_BIOBANK'})
+    assert count['intro'].startswith('Diagnosis: 156,735 patients')
+    assert ask(client, 'What AD data do we have?')['intro'] == '2 datasets match: MGB AD and UPMC AD.'
+    komap = ask(client, 'Is there a KOMAP phenotype for AD?')
+    assert komap['intro'].startswith("MGB AD lists 2 versions: KOMAP (Sara's), KOMAP (Shurthi's).")

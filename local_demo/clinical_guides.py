@@ -192,6 +192,9 @@ def clinical_guide_answer(catalog, asked, previous, selection):
         candidates = [item for b in view['blocks'] if b['kind'] == 'bullets' for item in b['items']]
         # A column named exactly in the question ("calculated_das_category") picks the sentence that names it.
         exact = [i for i in candidates if any(re.search(r'(?<![\w])' + re.escape(f) + r'(?![\w])', i) for f in fields)]
+        if not exact and re.search(r'\bhow many\b|\bnumber of\b|\bcounts?\b', q):
+            # A count question leads with a sentence that has the numbers.
+            exact = [i for i in candidates if re.search(r'\d{2,}', i)]
         lead = best_item(exact or candidates, query)
         if lead:
             intro = lead
