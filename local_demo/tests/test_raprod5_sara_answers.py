@@ -67,6 +67,7 @@ def test_calendar_files_use_the_same_pull(client):
 def test_crp_versions(client):
     differ = ask(client, 'What is the difference between CRP.csv and monthly-crp.csv?')
     assert differ['intro'].startswith('Unlike CRP.csv, which summarizes values by month since the first RA diagnosis')
+    assert differ['intro'].count('September 2025') == 1
     which = ask(client, 'Which CRP file should I use?')
     assert which['intro'].startswith('There are four CRP sources')  # no documented recommendation, so list the options
     standardized = ask(client, 'What is STANDARDIZED_CRP.csv?')
@@ -85,3 +86,13 @@ def test_open_questions_stay_out_of_displayed_text(client):
 def test_best_item_breaks_ties_on_the_rarer_word():
     items = ['CRP.csv has CRP values by month.', 'yh is Yunqing Han.', 'CRP sources are listed.']
     assert best_item(items, 'who is yh crp') == 'yh is Yunqing Han.'
+
+
+def test_calendar_nlp_count_question_stays_on_the_calendar_file(client):
+    result = ask(client, 'What does the count in the calendar NLP file mean?')
+    assert result['matched_sections'] and 'NLP_MONTHLY.csv' not in result['intro']
+    shown = ' '.join(i for b in result['resources'][0]['blocks'] for i in b.get('items', []))
+    assert 'NLP_MONTHLY.csv contains' not in shown
+    recommended = ask(client, 'Which monthly NLP file should I use?')
+    shown = recommended['intro'] + ' '.join(i for b in recommended['resources'][0]['blocks'] for i in b.get('items', []))
+    assert shown.count('recommends') == 1

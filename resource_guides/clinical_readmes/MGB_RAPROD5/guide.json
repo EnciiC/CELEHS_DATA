@@ -235,8 +235,7 @@
       ],
       "match": "\\bnlp\\b|\\bcui",
       "items": [
-        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients.",
-        "For general RAPROD5 work, Sara M Sweet recommends the calendar-month NLP_monthly.RData, which lines up with the other calendar-month files. SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv is for the BRASS project only."
+        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients."
       ],
       "explorer": "nlp"
     },
@@ -251,7 +250,8 @@
         "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026.",
         "Sara M Sweet recommends this file for general RAPROD5 work, because it lines up with the calendar-month codified and lab-value files."
       ],
-      "explorer": "nlp"
+      "explorer": "nlp",
+      "priority": 1
     },
     {
       "title": "Which monthly NLP file",
@@ -303,7 +303,7 @@
       "items": [
         "There are four CRP sources: CRP.csv and STANDARDIZED_CRP.csv (by month since first RA diagnosis), monthly-crp.csv (by calendar month) and the dated extracts PROD5_RA_CRP_labs_2025_0729_yh.csv and PROD5_RA_CRP_labs_2025_0729_yh_days.csv.",
         "Both relative-month files have the same columns: CRP.csv and STANDARDIZED_CRP.csv each have 355,212 rows and 43,945 patients.",
-        "Unlike CRP.csv, which summarizes values by month since the first RA diagnosis (mean, median, minimum, maximum and count), monthly-crp.csv lists each measured CRP value by calendar month. It was built on Eris from Yunqing Han's lab-value extracts from September 2025, so some recent results may be missing.",
+        "Unlike CRP.csv, which summarizes values by month since the first RA diagnosis (mean, median, minimum, maximum and count), monthly-crp.csv lists each measured CRP value by calendar month, from Yunqing Han's September 2025 lab-value extracts.",
         "The yh files were made by Yunqing Han (yh), who worked on the BWH side with Austin."
       ],
       "priority": 5,
