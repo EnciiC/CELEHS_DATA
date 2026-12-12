@@ -50,7 +50,7 @@ def test_files_are_grouped_by_category_and_item(client):
     ccp = labs['items'][2]
     # Both time versions sit under one item, with the unit dictionary alongside.
     assert [f['name'] for f in ccp['files']] == ['CCP.csv', 'monthly-ccp.csv']
-    assert {f['role'] for f in ccp['files']} == {'By month since first RA diagnosis', 'By calendar month'}
+    assert {f['role'] for f in ccp['files']} == {'By month since first RA diagnosis', 'By calendar month (each measured value)'}
     assert ccp['dictionary']['name'] == 'CCP_unit_ranges.txt'
     assert any('`units`' in column for column in ccp['dictionary']['columns'])
     assert ccp['files'][0]['path'].startswith('/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/')

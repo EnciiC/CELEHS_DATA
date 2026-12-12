@@ -24,9 +24,27 @@ def best_item(items, query):
     """Pick the documented sentence that shares the most content words with the question."""
     words = set(norm(query).split()) - STOPWORDS
     # Sentences that open with the asked-about term ("Calendar month (...): ...") define it; weight their opening words.
-    scored = [(len(words & set(norm(item).split())) + 2 * len(words & set(norm(item).split()[:3])), -i, item)
-              for i, item in enumerate(items)]
-    return max(scored)[2] if scored else None
+    item_words = [set(norm(item).split()) for item in items]
+    # Ties go to the sentence sharing the rarer word ("yh" beats "crp", which most CRP sentences use).
+    rarity = {w: 1 / sum(w in iw for iw in item_words) for w in words if any(w in iw for iw in item_words)}
+    scored = [(len(words & iw) + 2 * len(words & set(norm(item).split()[:3])),
+               sum(rarity[w] for w in words & iw), -i, item)
+              for i, (item, iw) in enumerate(zip(items, item_words))]
+    return max(scored)[3] if scored else None
+
+
+def file_column_note(guide, path, query):
+    """A column of the named file that the question asks the meaning of ("What does crp in monthly-crp.csv mean?")."""
+    rest = norm(re.sub(r'(?<![\w.-])' + re.escape(section_file_name(path)) + r'(?![\w-])', ' ', query, flags=re.I))
+    if not re.search(r'\bwhat\b|\bmeans?\b|\bstand for\b|\bdefin|\brepresents?\b', rest):
+        return None
+    for key in guide['file_columns'].get(path, []):
+        note = guide['field_notes'].get(key, '')
+        name, _, meaning = note.partition(' — ')
+        name = name.strip('`')
+        if meaning and re.search(r'(?<![\w])' + re.escape(norm(name)) + r'(?![\w])', rest):
+            return name, meaning
+    return None
 
 
 def explorer_lines(tree):
@@ -158,6 +176,15 @@ def clinical_guide_answer(catalog, asked, previous, selection):
             file = view['blocks'][0]['files'][0]
             where = f"`{file['folder']}/`" if file['folder'] else 'the top level'
             file_intro = f"`{file['name']}` is in {where} of {entry['label']}. Its full path and columns are below."
+    if len(file_paths) == 1:
+        column = file_column_note(entry['guide'], file_paths[0], query)
+        if column:
+            # The asked-about column leads; the file card below has the path and the other columns.
+            file = library.file_detail(entry['guide'], file_paths[0])
+            view['blocks'] = [dict(title=file['name'], kind='file', files=[file], text=None, items=[])]
+            view['locations'] = []
+            view['show_locations'] = False
+            file_intro = f"`{column[0]}` in `{file['name']}`: {column[1]}"
     if requested == 'location':
         # Lead with the documented storage sentence; the explorer below shows the matching folder if one is named.
         storage = [s for s in entry['guide']['sections'] if 'location' in s['views'] and s['items']]
@@ -195,6 +222,13 @@ def clinical_guide_answer(catalog, asked, previous, selection):
         if not exact and re.search(r'\bhow many\b|\bnumber of\b|\bcounts?\b', q):
             # A count question leads with a sentence that has the numbers.
             exact = [i for i in candidates if re.search(r'\d{2,}', i)]
+        if not exact and re.search(r'\bwhich\b.*\b(?:use|start|pick|choose)\b', q):
+            # "Which file should I use?" leads with a documented recommendation, else with the list of options.
+            exact = [i for i in candidates if 'recommend' in i] or [i for i in candidates if i.startswith('There are ')]
+        if not exact and len(file_paths) == 1:
+            # "What is STANDARDIZED_CRP.csv?" leads with a sentence that names that file.
+            named_file = re.compile(r'(?<![\w.-])' + re.escape(section_file_name(file_paths[0])) + r'(?![\w-])')
+            exact = [i for i in candidates if named_file.search(i)]
         lead = best_item(exact or candidates, query)
         if lead:
             intro = lead

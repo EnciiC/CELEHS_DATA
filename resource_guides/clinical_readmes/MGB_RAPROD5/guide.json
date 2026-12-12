@@ -72,10 +72,26 @@
       ],
       "match": "\\bcrp\\b|lab values?|lab results?|measured|lab measurements?|main labs|\\besr\\b|\\bccp\\b|\\brf\\b|lab tests?",
       "items": [
-        "CRP, ESR, CCP and RF have measured values by calendar month and by month since the first RA diagnosis. Relative-month files include the mean, median, minimum, maximum and count. Visit-level lab records include the result and unit."
+        "CRP, ESR, CCP and RF have measured values by calendar month and by month since the first RA diagnosis. Relative-month files include the mean, median, minimum, maximum and count. Visit-level lab records include the result and unit.",
+        "In the calendar-month files (monthly-crp.csv, monthly-esr.csv, monthly-ccp.csv and monthly-rf.csv), each row is one measured value for a patient in a calendar month, not a mean. count is the number of times that same value occurs for the patient in that month; otherwise it is 1."
       ],
       "priority": 1,
       "explorer": "labs"
+    },
+    {
+      "title": "Calendar-month lab values",
+      "views": [
+        "files",
+        "columns"
+      ],
+      "priority": 5,
+      "explorer": "labs",
+      "match": "lab values? (?:folder|files?)|calendar.*lab values?|lab values?.*calendar|monthly (?:crp|esr|ccp|rf)\\b|value count|same value|grouped by value|aggregated from|where do(?:es)? (?:the )?(?:calendar )?lab values? come",
+      "items": [
+        "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv.",
+        "The calendar lab values come from Yunqing Han's lab-value extracts from September 2025, aggregated to calendar months by a script on Eris. Some recent results may be missing.",
+        "Rows are grouped by patient, month, year and value. The marker column (for example crp) is the measured value itself, not a mean. count is how many times that same value occurs for the patient in that month, otherwise 1."
+      ]
     },
     {
       "title": "Patients with lab measurements",
@@ -106,7 +122,7 @@
       "views": [
         "start"
       ],
-      "match": "(?:relative months?|months? (?:since|from) (?:the )?first|month from firstra|month 1\\b|month zero|time anchor)|(?:calendar months?.*(?:defined|mean|work|different)|(?:define|explain|what is|how.*define).*calendar month)|calendar (?:and|vs|versus|or) relative|relative (?:and|vs|versus|or) calendar|time (?:axis|index)",
+      "match": "(?:relative months?|months? (?:since|from) (?:the )?first|month from firstra|month 1\\b|month zero|time anchor)|(?:calendar months?.*(?:defined|mean|work|different)|(?:define|explain|what is|how.*define).*calendar month)|calendar (?:and|vs|versus|or) relative|relative (?:and|vs|versus|or) calendar|time (?:axis|index)|months? defined|define (?:a )?months?",
       "items": [
         "Most monthly files come in two versions: by month since the first recorded RA diagnosis, and by calendar month.",
         "Relative month (month_from_firstRA): month 1 includes the first recorded RA diagnosis day and days 1–30 afterward. Day 31 is month 2. Days −30 through −1 are month −1. There is no month 0.",
@@ -135,9 +151,36 @@
       ],
       "items": [
         "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.",
-        "Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join."
+        "Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join.",
+        "The calendar-month files use the same data pull as the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/ (Vidul's 2023 pull). Sara M Sweet checked this against the latest date in Shelly's rolled codified data."
       ],
       "explorer": "codified"
+    },
+    {
+      "title": "First RA diagnosis dates",
+      "views": [
+        "files",
+        "limitations"
+      ],
+      "priority": 5,
+      "match": "first[ _]?ra[ _]?(?:diagnosis )?(?:date|dt)s?|1st ?ra ?date|prod5 1stradate|first_ra_dt|one (?:first )?(?:ra )?date per patient",
+      "items": [
+        "The first-RA-date file the calendar scripts read (PROD5_1stRADate.csv) is on Eris, not O2. Sara M Sweet does not believe this level of data may be kept on O2.",
+        "It has exactly one first RA date per patient, for 74,282 patients. The calendar scripts use it to rebuild dates for labs, medications and procedures from days_from_firstRA."
+      ]
+    },
+    {
+      "title": "Data pull",
+      "views": [
+        "statistics",
+        "limitations"
+      ],
+      "priority": 5,
+      "match": "\\bpull\\b|refresh|new(?:er)? (?:data|extract)|updated data|same data|vidul|shelly",
+      "items": [
+        "The calendar-month files use the same data pull as the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/ (Vidul's 2023 pull). Sara M Sweet checked this against the latest date in Shelly's rolled codified data.",
+        "The calendar lab-value files come from Yunqing Han's lab-value extracts from September 2025, so some recent results may be missing."
+      ]
     },
     {
       "title": "Patients in the calendar-month code files",
@@ -192,7 +235,8 @@
       ],
       "match": "\\bnlp\\b|\\bcui",
       "items": [
-        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients."
+        "NLP_MONTHLY.csv contains patient_num, month_from_firstRA, cuis and counts for 72,500 patients. The separate unrolled batches use count (singular) and cover 72,506 patients.",
+        "For general RAPROD5 work, Sara M Sweet recommends the calendar-month NLP_monthly.RData, which lines up with the other calendar-month files. SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv is for the BRASS project only."
       ],
       "explorer": "nlp"
     },
@@ -204,9 +248,23 @@
         "columns"
       ],
       "items": [
-        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026."
+        "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026.",
+        "Sara M Sweet recommends this file for general RAPROD5 work, because it lines up with the calendar-month codified and lab-value files."
       ],
       "explorer": "nlp"
+    },
+    {
+      "title": "Which monthly NLP file",
+      "views": [
+        "files"
+      ],
+      "priority": 5,
+      "explorer": "nlp",
+      "match": "(?:which|what) (?:monthly )?nlp|nlp.*(?:should|recommend|use|version|best)|brass.*nlp|nlp.*brass",
+      "items": [
+        "For general RAPROD5 work, Sara M Sweet recommends the calendar-month NLP_monthly.RData in PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/. It lines up with the other calendar-month codified and lab-value files.",
+        "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv is for the BRASS project only. NLP_MONTHLY.csv and the unrolled batches count by month since the first RA diagnosis."
+      ]
     },
     {
       "title": "Codebooks and dictionaries",
@@ -241,25 +299,29 @@
         "files",
         "limitations"
       ],
-      "match": "standardi[sz]ed|crp (?:files|versions)|which crp|(?:crp csv|crp file).*(?:standard|dated|extract)",
+      "match": "standardi[sz]ed|crp (?:files|versions)|which crp|(?:crp csv|crp file).*(?:standard|dated|extract)|(?:differ|difference|compare|versus|\\bvs\\b).*crp|crp.*(?:differ|difference|compare|versus|\\bvs\\b)",
       "items": [
         "There are four CRP sources: CRP.csv and STANDARDIZED_CRP.csv (by month since first RA diagnosis), monthly-crp.csv (by calendar month) and the dated extracts PROD5_RA_CRP_labs_2025_0729_yh.csv and PROD5_RA_CRP_labs_2025_0729_yh_days.csv.",
-        "CRP.csv and STANDARDIZED_CRP.csv have the same columns, and each has 355,212 rows and 43,945 patients."
+        "Both relative-month files have the same columns: CRP.csv and STANDARDIZED_CRP.csv each have 355,212 rows and 43,945 patients.",
+        "Unlike CRP.csv, which summarizes values by month since the first RA diagnosis (mean, median, minimum, maximum and count), monthly-crp.csv lists each measured CRP value by calendar month. It was built on Eris from Yunqing Han's lab-value extracts from September 2025, so some recent results may be missing.",
+        "The yh files were made by Yunqing Han (yh), who worked on the BWH side with Austin."
       ],
-      "priority": 4,
+      "priority": 5,
       "explorer": "labs"
     },
     {
       "title": "Dated CRP extracts",
-      "match": "crp.*(?:extract|dated|root|days|yh)|(?:extract|dated|root).*crp|prod5 ra crp",
+      "match": "crp.*(?:extract|dated|root|days|yh)|(?:extract|dated|root).*crp|prod5 ra crp|\\byh\\b|yunqing",
       "views": [
         "files",
         "columns"
       ],
       "items": [
         "PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed column, Prod5_Patient_num, concept_cd, date, crp and units.",
-        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date."
-      ]
+        "PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date.",
+        "The yh files were made by Yunqing Han (yh), who worked on the BWH side with Austin."
+      ],
+      "priority": 5
     },
     {
       "title": "KOMAP phenotype",
@@ -290,7 +352,8 @@
       "items": [
         "Sara M Sweet wrote both R scripts.",
         "aggregation.R counts distinct dates per patient, code and calendar month within each input batch, then appends the batches.",
-        "lab_value_aggregation.R is the second script in the same folder. The shared excerpt counts code dates."
+        "lab_value_aggregation.R is the second script in the same folder. The shared excerpt counts code dates.",
+        "Sara M Sweet describes the calendar lab-value files as the output of an Eris aggregation script that groups Yunqing Han's lab-value extracts by patient, month, year and value."
       ],
       "priority": 9,
       "views": [
@@ -355,10 +418,10 @@
     "unnamed": "The first column has no header.",
     "archive": "The O2 inventory confirms the archive path.",
     "dictionary": "Dictionary supplied alongside the NLP archive.",
-    "ccp": "`ccp` — Reported monthly CCP value.",
-    "crp": "`crp` — Reported monthly CRP value.",
-    "esr": "`esr` — Reported monthly ESR value.",
-    "rf": "`rf` — Reported monthly RF value.",
+    "ccp": "`ccp` — Measured CCP value. Rows are grouped by patient, month, year and value, so this is the value itself, not a monthly mean.",
+    "crp": "`crp` — Measured CRP value. Rows are grouped by patient, month, year and value, so this is the value itself, not a monthly mean.",
+    "esr": "`esr` — Measured ESR value. Rows are grouped by patient, month, year and value, so this is the value itself, not a monthly mean.",
+    "rf": "`rf` — Measured RF value. Rows are grouped by patient, month, year and value, so this is the value itself, not a monthly mean.",
     "dated_crp": "`crp` — CRP result on the recorded date, with its unit in the units column.",
     "code_count": "`count` — Distinct dates with this code for the patient in this calendar month within the input batch.",
     "CUI": "`CUI` — UMLS concept identifier.",
@@ -375,7 +438,8 @@
     "prod5_komap_ra": "`prod5_komap_ra`",
     "raw_counts_note": "`counts` — Recorded occurrences per patient, feature and relative month.",
     "value_unit": "`value`, `unit` — Lab result and its unit (LAB folder only).",
-    "concept_cd_raw": "`concept_cd` — Original EHR code."
+    "concept_cd_raw": "`concept_cd` — Original EHR code.",
+    "value_count": "`count` — Number of times this same value occurs for the patient in that calendar month; otherwise 1."
   },
   "file_columns": {
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-ccp.csv": [
@@ -383,7 +447,7 @@
       "month",
       "year",
       "ccp",
-      "count"
+      "value_count"
     ],
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CCP.csv": [
       "patient_num",
@@ -415,7 +479,7 @@
       "month",
       "year",
       "crp",
-      "count"
+      "value_count"
     ],
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/CRP.csv": [
       "patient_num",
@@ -447,7 +511,7 @@
       "month",
       "year",
       "esr",
-      "count"
+      "value_count"
     ],
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ESR.csv": [
       "patient_num",
@@ -479,7 +543,7 @@
       "month",
       "year",
       "rf",
-      "count"
+      "value_count"
     ],
     "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/RF.csv": [
       "patient_num",
@@ -692,7 +756,7 @@
               },
               {
                 "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-crp.csv",
-                "role": "By calendar month"
+                "role": "By calendar month (each measured value)"
               },
               {
                 "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/STANDARDIZED_CRP.csv",
@@ -700,11 +764,11 @@
               },
               {
                 "path": "PROD5_RA_CRP_labs_2025_0729_yh.csv",
-                "role": "Dated results"
+                "role": "Dated results (Yunqing Han)"
               },
               {
                 "path": "PROD5_RA_CRP_labs_2025_0729_yh_days.csv",
-                "role": "Dated results with days from first RA diagnosis"
+                "role": "Dated results with days from first RA diagnosis (Yunqing Han)"
               }
             ],
             "dictionary": {
@@ -726,7 +790,7 @@
               },
               {
                 "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-esr.csv",
-                "role": "By calendar month"
+                "role": "By calendar month (each measured value)"
               }
             ],
             "dictionary": {
@@ -748,7 +812,7 @@
               },
               {
                 "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-ccp.csv",
-                "role": "By calendar month"
+                "role": "By calendar month (each measured value)"
               }
             ],
             "dictionary": {
@@ -770,7 +834,7 @@
               },
               {
                 "path": "PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/monthly-rf.csv",
-                "role": "By calendar month"
+                "role": "By calendar month (each measured value)"
               }
             ],
             "dictionary": {
@@ -880,7 +944,7 @@
               },
               {
                 "path": "PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/NLP_monthly.RData",
-                "role": "By calendar month"
+                "role": "By calendar month (recommended for general use)"
               }
             ]
           },
@@ -1059,7 +1123,7 @@
               },
               {
                 "path": "SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv",
-                "role": "Linked NLP output"
+                "role": "Linked NLP output (BRASS project only)"
               }
             ]
           }
@@ -1107,7 +1171,10 @@
   },
   "model_notes": [
     "The README does not describe how CRP.csv and STANDARDIZED_CRP.csv differ or how the standardized values were produced; the file name alone does not say.",
-    "The README does not list unit values for each lab or describe unit conversions.",
+    "The README does not list unit values for each lab or describe unit conversions. Sara M Sweet did not state the unit of the crp values in monthly-crp.csv.",
+    "Beyond the time scale and columns, how the MAIN_LABS files differ from the calendar lab-value files is not confirmed; Sara M Sweet was not sure.",
+    "It is not documented whether Yunqing Han's September 2025 lab-value extracts are the PROD5_RA_CRP_labs_2025_0729_yh files, or whether new users should start with the yh files.",
+    "The README does not say what the count in the calendar-month NLP file counts.",
     "The README does not give BRASS join tables or keys beyond the RAPROD5 patient ID.",
     "The README does not say which drugs or drug classes (for example DMARDs) appear in the medication files."
   ]

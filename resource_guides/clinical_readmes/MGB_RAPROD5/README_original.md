@@ -16,7 +16,7 @@ Paths below are relative to this folder.
 | Monthly NLP counts relative to first RA | `PROCESSED/MONTHLY/NLP_MONTH_LEVEL/NLP_MONTHLY.csv` | `patient_num, month_from_firstRA, cuis, counts`; 306,980,773 rows and 72,500 distinct patient IDs. Visit-level CUI records are under `PROCESSED/VISIT/NLP_VISIT_LEVEL/ROLLED/`. |
 | Unrolled monthly NLP | `PROCESSED/MONTHLY/NLP_MONTH_LEVEL/UNROLLED/monthly_counts_output/` | 16 batches; 72,506 distinct patient IDs across batches. Columns: `patient_num, cuis, month_from_firstRA, count` (singular). |
 | Lab values by relative month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/` | CCP, CRP, ESR, RF and STANDARDIZED_CRP CSVs. Columns: `patient_num, month_from_firstRA, feature_id, mean, median, min, max, count, LAB_NAME`. The CRP and STANDARDIZED_CRP files each have 355,212 rows and 43,945 patients. |
-| Lab values by calendar month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/` | Separate CCP, CRP, ESR and RF CSVs. Each has `patient_num, month, year`, the marker column (e.g., `crp`) and `count`. Across these four files: 58,386 distinct patient IDs. |
+| Lab values by calendar month | `PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/` | Separate CCP, CRP, ESR and RF CSVs. Each has `patient_num, month, year`, the marker column (e.g., `crp`) and `count`. Each row is one measured value, not a mean; `count` is how many times that value occurs for the patient in that month. Across these four files: 58,386 distinct patient IDs. |
 
 ### Measured lab values
 
@@ -26,6 +26,8 @@ PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/MAIN_LABS/ contains CCP.csv, CRP.csv, ESR
 
 PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/lab_values/ contains monthly-ccp.csv, monthly-crp.csv, monthly-esr.csv and monthly-rf.csv. Columns: patient_num, month, year, marker value and count. Visit-level LAB files contain value and unit.
 
+The calendar lab values come from Yunqing Han's lab-value extracts from September 2025, aggregated to calendar months by a script on Eris. Some recent results may be missing. Rows are grouped by patient, month, year and value: the marker column (for example `crp`) is the measured value itself, and `count` is how many times that same value occurs for the patient in that month, otherwise 1.
+
 ### Calendar-month code counts
 
 A calendar month runs from the first to the last day of the named month and year. All patients share those boundaries.
@@ -33,6 +35,10 @@ A calendar month runs from the first to the last day of the named month and year
 PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/ contains diagnosis_monthly.RData, lab_monthly.RData, med_monthly.RData and proc_monthly.RData.
 
 Sara M Sweet's January 16, 2026 script counts distinct dates per patient and code within each calendar month and input file, then appends the batches. Diagnosis uses Phecode and start_date. Labs, medications and procedures reconstruct dates from First_RA_DT plus days_from_firstRA after an inner join.
+
+The calendar-month files use the same data pull as the visit files in PROCESSED/VISIT/CODIFIED_VISIT_LEVEL/ (Vidul's 2023 pull). Sara M Sweet checked this against the latest date in Shelly's rolled codified data.
+
+The first-RA-date file the calendar scripts read (PROD5_1stRADate.csv) is on Eris, not O2. Sara M Sweet does not believe this level of data may be kept on O2. It has exactly one first RA date per patient, for 74,282 patients.
 
 ### Lab unit dictionaries
 
@@ -44,9 +50,13 @@ PROD5_RA_CRP_labs_2025_0729_yh.csv at the RAPROD5 root contains an unnamed colum
 
 PROD5_RA_CRP_labs_2025_0729_yh_days.csv contains an unnamed column, concept_cd, units, patient_num, value, days_from_firstRA, month_from_firstRA, feature_type, feature_id, feature_desc, concept_ontology, concept_code, concept_desc, concept_code_new, rollsup, ReferenceRange, LAB_NAME, new.value and date.
 
+The yh files were made by Yunqing Han (yh), who worked on the BWH side with Austin.
+
 ### Calendar-month NLP
 
 PROCESSED/MONTHLY/NLP_MONTH_LEVEL/CALENDAR_LEVEL/ contains NLP_monthly.RData and RA_dict_ran_on_VARA_1089CUIs.txt. The reported update date is January 17, 2026.
+
+For general RAPROD5 work, Sara M Sweet recommends this calendar-month NLP_monthly.RData, which lines up with the other calendar-month codified and lab-value files. `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv` is for the BRASS project only.
 
 ## What dates and patients are in the calendar-month code files?
 
@@ -87,6 +97,6 @@ The four relative-month codified CSVs together contain **74,277 distinct IDs** a
 - **Cohort phenotype:** `METADATA/KOMAP_RA_PROD5_n74282_2024_1217.csv` has 74,282 rows with `Prod5_Patient_num, prod5_dis_score_icd_nlp, prod5_label, prod5_komap_ra`. Only 200 rows have a nonmissing `prod5_label`.
 - **Codebooks:** `METADATA/CODEBOOKS/CODIFIED_CODEBOOK/` contains four domain-specific text files. The source README describes the raw codes, group codes, descriptions and rollup flags. The NLP dictionary in `METADATA/CODEBOOKS/NLP_CODEBOOK/` has columns `CUI, STR, is_in_phy, is_in_sjc, is_in_tjc, is_in_ONCE`.
 - **Linked dataset (BRASS):** BRASS is a separate MGB dataset at `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/BRASS`, linked to RAPROD5 by the RAPROD5 patient ID. The RAPROD5 folder includes `SCRIPTS/WORK/extract_BRASS_NLP.py` and `SCRIPTS/WORK/BRASS_RAPROD5_NLP_MONTHLY_data.csv`.
-- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. Both R scripts are in `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/`. The shared lab-value excerpt counts code dates.
+- **Processing scripts:** The inventory lists `SCRIPTS/WORK/monthly.py`, `SCRIPTS/WORK/nlp_monthly.py`, and the calendar-month scripts `aggregation.R` and `lab_value_aggregation.R`. Both R scripts are in `/n/data1/hsph/biostat/celehs/lab/SHARE/SHARE2/MGB/RAPROD5/PROCESSED/MONTHLY/CODIFIED_MONTH_LEVEL/CALENDAR_MONTH/`. The shared lab-value excerpt counts code dates. Sara M Sweet describes the calendar lab-value files as the output of an Eris aggregation script that groups Yunqing Han's lab-value extracts by patient, month, year and value.
 
-**Sources:** RAPROD5 source README, November 27 O2 inventory, supplied headers, screenshots and calendar aggregation excerpts.
+**Sources:** RAPROD5 source README, November 27 O2 inventory, supplied headers, screenshots, calendar aggregation excerpts, and Sara M Sweet's answers (December 2026).
